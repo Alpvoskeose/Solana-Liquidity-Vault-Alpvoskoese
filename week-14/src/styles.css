@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+  --color-olive: #556B2F;
+  --color-paper: #F8F7F4;
+  --color-card: #FFFFFF;
+  --color-ink: #212121;
+  --color-lavender: #8B7CF6;
+  --color-vault-link: #6858C5;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans; }
+  :focus-visible { outline: 2px solid var(--color-olive); outline-offset: 4px; }
+}
+
+@layer components {
+  .shell { @apply mx-auto max-w-6xl px-5 md:px-10; }
+  header { @apply grid grid-cols-[1fr_auto] items-center gap-4 border-b border-stone-200 py-5; }
+  .wordmark { @apply w-fit text-olive text-2xl font-semibold tracking-tight; }
+  select { @apply appearance-none rounded-lg border border-stone-300 bg-card py-2 pl-3 pr-8 text-sm;
+    background-image: linear-gradient(45deg, transparent 50%, #556b2f 50%), linear-gradient(135deg, #556b2f 50%, transparent 50%);
+    background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
+    background-size: 5px 5px; background-repeat: no-repeat; }
+  nav { @apply col-span-2 flex flex-wrap gap-x-6 gap-y-2 text-sm; }
+  nav a { @apply py-2; }
+  nav a[aria-current] { @apply text-olive underline underline-offset-6 font-semibold; }
+  main { @apply py-10 sm:py-16; }
+  .panel { @apply rounded-2xl border border-stone-200 bg-card px-6 py-12 sm:px-12 sm:py-20; }
+  h1 { @apply max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl; }
+  .intro { @apply mt-5 max-w-lg text-base leading-relaxed text-stone-700; }
+  .button { @apply mt-8 inline-flex rounded-lg bg-olive px-5 py-3 text-sm font-semibold text-white; }
+  .mode { @apply mb-4 text-sm font-semibold text-olive; }
+  .vault .panel { @apply border-lavender/45 bg-white; }
+  .vault h1, nav a[href="#/vault"][aria-current] { @apply text-vault-link; }
+  .skip { @apply sr-only focus:not-sr-only focus:mt-3 focus:inline-flex; }
+  @media (prefers-reduced-motion: no-preference) {
+    a, select { transition: color 150ms ease, background-color 150ms ease; }
+  }
+}
