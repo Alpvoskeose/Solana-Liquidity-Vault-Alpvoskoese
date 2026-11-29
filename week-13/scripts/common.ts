@@ -121,6 +121,12 @@ export interface Week13Config {
   accounts: VaultAccounts | null;
   transactions: {
     feeWalletAta?: string;
+    programDeploy?: string;
+    externalTraderFunding?: string;
+    externalSwapPrimaryToSecondary?: string;
+    externalSwapSecondaryToPrimary?: string;
+    externalTraderTokenCleanup?: string;
+    externalTraderCleanup?: string;
     initializeVault?: string;
     shareTokenAta?: string;
     userCard?: string;
@@ -131,10 +137,29 @@ export interface Week13Config {
     positionCollectFees?: string;
     positionClose?: string;
     returnToSingleAsset?: string;
+    resumedDeposit?: string;
+    resumedWithdraw?: string;
   };
   position: PositionRecord | null;
+  positions?: PositionRecord[];
+  externalTraderAddress?: string;
+  deployment?: {
+    programDataAddress: string;
+    programDataLength: number;
+    binarySha256: string;
+    transport: "tpu";
+    slot: number;
+  };
   operations: Array<{
-    kind: "open-position" | "collect-fees" | "close-position" | "swap" | "rebalance" | "return-to-single-asset";
+    kind: "open-position"
+      | "collect-fees"
+      | "close-position"
+      | "swap"
+      | "external-swap"
+      | "deposit"
+      | "withdraw"
+      | "rebalance"
+      | "return-to-single-asset";
     signature: string;
     details?: Record<string, string | number | boolean>;
   }>;

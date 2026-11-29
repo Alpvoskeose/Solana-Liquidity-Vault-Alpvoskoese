@@ -179,15 +179,20 @@ export function calculatePositionPlan(
 
 export function derivePositionAccounts(
   ctx: DevnetContext,
-  state: { positionNonce: { toString(): string } },
+  state: {
+    positionNonce: { toString(): string };
+    positionActive: boolean;
+  },
   tickLower: number,
   tickUpper: number,
 ): PositionAccountSet {
   if (!ctx.config.accounts) throw new Error("Run `yarn setup:devnet` before position operations.");
   const { config, program, owner } = ctx;
   const vaultState = new PublicKey(ctx.config.accounts.vaultState);
+  const nonce = BigInt(state.positionNonce.toString()) - (state.positionActive ? 1n : 0n);
+  if (nonce < 0n) throw new Error("Vault position nonce is invalid for the active position state.");
   const nonceBytes = Buffer.alloc(8);
-  nonceBytes.writeBigUInt64LE(BigInt(state.positionNonce.toString()));
+  nonceBytes.writeBigUInt64LE(nonce);
   const [positionNftMint] = PublicKey.findProgramAddressSync(
     [Buffer.from("position_nft"), vaultState.toBuffer(), nonceBytes],
     program.programId,

@@ -19,6 +19,17 @@ function usesProgram(
   );
 }
 
+function topLevelUsesProgram(
+  transaction: VersionedTransactionResponse,
+  programId: PublicKey,
+): boolean {
+  const message = transaction.transaction.message;
+  const keys = message.getAccountKeys().staticAccountKeys;
+  return message.compiledInstructions.some((instruction) =>
+    keys[instruction.programIdIndex]?.equals(programId),
+  );
+}
+
 async function main(): Promise<void> {
   const config = readConfig();
   const { connection, owner } = await connectDevnet(config);
@@ -77,6 +88,25 @@ async function main(): Promise<void> {
     shareSupply: shares.supply.toString(),
     activePosition: vault.positionActive,
   };
+  if (config.positions?.length) {
+    result.positionHistory = config.positions.map((position) => ({
+      nftMint: position.nftMint,
+      nftAccount: position.nftAccount,
+      personalPosition: position.personalPosition,
+      tickLower: position.tickLower,
+      tickUpper: position.tickUpper,
+      liquidity: position.liquidity,
+      openSignature: position.openSignature,
+      openExplorer: position.openSignature
+        ? `https://explorer.solana.com/tx/${position.openSignature}?cluster=devnet`
+        : undefined,
+      collectFeesSignatures: position.collectFeesSignatures ?? [],
+      closeSignature: position.closeSignature,
+      closeExplorer: position.closeSignature
+        ? `https://explorer.solana.com/tx/${position.closeSignature}?cluster=devnet`
+        : undefined,
+    }));
+  }
 
   if (vault.positionActive) {
     if (!config.position) {
@@ -142,6 +172,7 @@ async function main(): Promise<void> {
       throw new Error(`Recorded ${operation.kind} transaction is missing or failed: ${operation.signature}`);
     }
     const hasRaydiumCpi = usesProgram(transaction, raydiumProgram);
+    const hasTopLevelRaydium = topLevelUsesProgram(transaction, raydiumProgram);
     if (
       [
         "open-position",
@@ -155,12 +186,28 @@ async function main(): Promise<void> {
     ) {
       throw new Error(`Recorded ${operation.kind} transaction has no Raydium CPI trace.`);
     }
+    if (
+      operation.kind === "external-swap"
+      && (
+        !hasTopLevelRaydium
+        || !config.externalTraderAddress
+        || !transaction.transaction.message
+          .getAccountKeys().staticAccountKeys[0]
+          ?.equals(new PublicKey(config.externalTraderAddress))
+      )
+    ) {
+      throw new Error(`Recorded external swap is not signed by the separate trader directly to Raydium: ${operation.signature}`);
+    }
     operationChecks.push({
       kind: operation.kind,
       signature: operation.signature,
       explorer: `https://explorer.solana.com/tx/${operation.signature}?cluster=devnet`,
       feeLamports: transaction.meta.fee,
       innerRaydiumCpi: hasRaydiumCpi,
+      topLevelRaydiumInstruction: hasTopLevelRaydium,
+      ...(operation.kind === "external-swap"
+        ? { trader: config.externalTraderAddress }
+        : {}),
     });
   }
   result.operations = operationChecks;

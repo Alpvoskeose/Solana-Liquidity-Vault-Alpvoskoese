@@ -27,9 +27,257 @@
       "walletTokenAccount": "FMx4MbVrzQLU7FeN6FXy3ytS2cF1woMGzbRdFyqsNVsX"
     }
   },
-  "accounts": null,
-  "transactions": {},
+  "accounts": {
+    "vaultState": "DhemQHSGW47JgzeBfJKNyPbbvnkFYizSpYfNkURdfudz",
+    "vaultTokenAccount": "EcUW5vww74Y7K1433mCYNL9AjcMAdWSmWViQY1pveN1f",
+    "secondaryVaultTokenAccount": "3r85DbFMRReWZwKRwVHRfnzWeBxi3MLYLjxtWp1zJczQ",
+    "shareMint": "6fTppcHyKZzqUQ6CZmspLBGunFTE9e5me3MkM8p3hzpi",
+    "userCard": "8PMebCjyCqxWDXUF2f84dtUweSKrBy3uqEXpHHWU7XcA",
+    "shareTokenAccount": "Ann86fxSqqQaagjHUwJbtC2ixribckkj3GHck8udYdnq",
+    "feeWallet": "7NTpHNciScTY8tvx28yTxBqBxXVWv7GiZJMcthrhGDhS"
+  },
+  "transactions": {
+    "programDeploy": "3X4Yy78kyBAEojaszp2m8ZDzPXfybCqG3gmD1fEScfL7vsZnp9ymqKZW4QKCbv8ht8DVHVAZBztDLdpNe78GkApQ",
+    "initializeVault": "66jCsShQBKxybh6kkuBty6Y5otJUiRC9uvfoAyTsAwmBU6pbaMy6TRqNhYjwXq93iYKr1XobhgQqfNRZK4gk1SMo",
+    "shareTokenAta": "3er8Swh99y5H6sR6nnZwzdUHU3ykiyfdvzrS5nV62fkXwrwri44oTT7Jtdxvt49w2Bs3bTUiwv5YW4zZXMuqmFMg",
+    "userCard": "31Zy5a6Vf7uqkMqJyvBKzT6J5Skisty8hFztjVbfveMJbQDnAUydtuZKNdD2BvFfRyJqoa8tNu34YjfK8uPmxC4r",
+    "deposit": "2K41xKvToQSpafuzMnGe3AB3JxKEk8KGNKMGT8J3SqABwrbAEujACdFaqmyz3hQ68tY67oCz9vLStL559o7brmSk",
+    "successfulSwap": "5H4RFZHmc8s1hzaRt6eQHN1UgCHSr8TCcJsZGu3AWyQ8yoFdLAed9vNFBFUQJFxHxr77Gvq1tJg6EBFiUEKgaLu1",
+    "positionOpen": "3Fs4WcWcCir9FmJf8LHxf5KdbcCA9v62Dz7WJLe7H13uj12b2cyQ7bcznmNb9nqRGU59nN8CbZoVDPLi4APj6bZK",
+    "externalTraderFunding": "5WgMPutA5Yefxcio5gFLcTYwD8SBz2VDCTTorgokd95csvf5VetnjhyeQ5rtX9g86u4DzkX9k6jpr4ACe9UMpTVL",
+    "externalSwapPrimaryToSecondary": "kKVXDo1iLSsZqEytZ1bT4HEN76F6JtfkCfGYpSdBXw2PrgbfvhFzQF9g9jegE3NbZcgm2BQycWt6hxbYwNiXvPs",
+    "externalSwapSecondaryToPrimary": "2HwaYXiC6Yg4GGsQXWLVTAYUm4ZV3VGM6zaUSshQ2giR5kqgPfpjqdQL8A9VTFidj2ngUHxaKEMZPSS9emhnkEvj",
+    "externalTraderTokenCleanup": "3abyuMpBvHxnJiGPFbzLFmmcVAT8or5oTv2bC4VzeVt2naZXR5cbpBSY8689yfZnPVRGiBfgiKx6E2ju2q5bdoN8",
+    "externalTraderCleanup": "Yt31fhsjzhga2wxSx3EkK2qCms9foy7bD8MvreQqXz3Ux8qH75oP1xKsmCe9AeukS4rEsWPso7XbeTfJEg7Uvyq",
+    "positionCollectFees": "3Yv429SSaSwxGgSkPp5Gxz4MydATarFd3t2GyczW1q6vKUbFiZJ762YyxgDTzQ9b1jFL4CZidMwBvw5z85dtdD3D",
+    "positionClose": "4eZs6FSbZ4rehsivinjc1MpUtifaVhpjCfTGKtMoK2PNEqhHgjX284tZJAnVZEy75BS8Xk7zfYTe4qsy9oBKh9Hm",
+    "returnToSingleAsset": "5H4RFZHmc8s1hzaRt6eQHN1UgCHSr8TCcJsZGu3AWyQ8yoFdLAed9vNFBFUQJFxHxr77Gvq1tJg6EBFiUEKgaLu1",
+    "resumedDeposit": "5K7bvadEhm62xwQnCPBbKgXpMtLvxngsMrW3Jyhib8ur4WmpveGsRFP4AVPjG2dfPVG2HvPUPcw9i6tmfJF9fqHz",
+    "resumedWithdraw": "3D6b7sPuzmWZBddfR4aCtiCraCcq6AATcHQKrC6kTQWFwFo61cCdEL4Y8xkgZcoiURJ6oP7oTZHTnaZwbV4M9kxa"
+  },
   "position": null,
-  "operations": [],
-  "sol": {}
+  "positions": [
+    {
+      "nftMint": "7opsV5dybp5APo5hRXLiwfhzJ6787zqTeDogzJ75wHU5",
+      "nftAccount": "9SThmMJ1qspAJQgAFquudSjAaDrmCyEY9KE3S6AKob5a",
+      "personalPosition": "EN1nu1bRa8ZF1W1CgqxCU4xfb9y7SBh79ova38mJyUfL",
+      "protocolPosition": "8CkYWHXsKM1JgvBC2LbCnFuvwG3CdWVUo2x24EzCcD1w",
+      "metadataAccount": "6XeURvxNv59Q5knV7GRjMYWqFpgdfaZM4WSdxavrwWFv",
+      "tickArrayLower": "6s3FhRpQUxSx9zntMKDvLQP6Nb1QgJxev6NsNqBLt8tR",
+      "tickArrayUpper": "498nJAxiAEFVQdGiGyKKKHWtjZQKoJxZJ1jXfZpXpFHr",
+      "tickLower": -540,
+      "tickUpper": 480,
+      "lowerPrice": "0.94743466440143032565",
+      "upperPrice": "1.04916813748575738129",
+      "liquidity": "8356812",
+      "openSignature": "r4zQswHwUEtMqXpYMbfdwG4gYewJCLpyzd7qxdPAYC4LcHLqG5kmKuUgEBTpNEuYVPXGHN4Ud2MbDhShrqJ5GNv",
+      "collectFeesSignatures": [
+        "3Yv429SSaSwxGgSkPp5Gxz4MydATarFd3t2GyczW1q6vKUbFiZJ762YyxgDTzQ9b1jFL4CZidMwBvw5z85dtdD3D"
+      ],
+      "closeSignature": "ZanBRQZpXxDSpqkQ5xf8R5PDTzSg8hUGPqzMA2ZKWmeTQFdtmWgArepBUtfAm86VW4s9i87SoqzhDwqqh1reNYu"
+    },
+    {
+      "nftMint": "Hxh7qrqYzsLdu7KPR1s6GLpdkJLsXTvEKyT6fib8S7XJ",
+      "nftAccount": "HRKHxS4PqhXn6BQ4Gk6A7x6mUjWcQfwPNvqtYCTrSwww",
+      "personalPosition": "GYUY2EXyYRCSsyr4uMXbbru9Ev3spNX8aP1wXXqzxeSD",
+      "protocolPosition": "8CkYWHXsKM1JgvBC2LbCnFuvwG3CdWVUo2x24EzCcD1w",
+      "metadataAccount": "4sbJsd3q3uGABxxz7tRdivWBmnxnfKrtwvYCgZDMa95W",
+      "tickArrayLower": "6s3FhRpQUxSx9zntMKDvLQP6Nb1QgJxev6NsNqBLt8tR",
+      "tickArrayUpper": "498nJAxiAEFVQdGiGyKKKHWtjZQKoJxZJ1jXfZpXpFHr",
+      "tickLower": -540,
+      "tickUpper": 480,
+      "lowerPrice": "0.94743466440143032565",
+      "upperPrice": "1.04916813748575738129",
+      "liquidity": "8403076",
+      "openSignature": "3Fs4WcWcCir9FmJf8LHxf5KdbcCA9v62Dz7WJLe7H13uj12b2cyQ7bcznmNb9nqRGU59nN8CbZoVDPLi4APj6bZK",
+      "closeSignature": "4eZs6FSbZ4rehsivinjc1MpUtifaVhpjCfTGKtMoK2PNEqhHgjX284tZJAnVZEy75BS8Xk7zfYTe4qsy9oBKh9Hm"
+    }
+  ],
+  "operations": [
+    {
+      "kind": "swap",
+      "signature": "7bsGMf9pAkTdYdWPn9ST6Qj5gojtV2ehV5wDf2NBQHMRT7TftFpUajGwdm2WHX7JjHqsQsZtWE6M3EZGPqyunPN",
+      "details": {
+        "input": "0.25 W11A",
+        "output": "0.249292 W11B",
+        "expectedOutput": "249292",
+        "minimumOutput": "246799",
+        "priceBefore": "0.9997805842820624",
+        "priceAfter": "0.9995612407710891"
+      }
+    },
+    {
+      "kind": "open-position",
+      "signature": "r4zQswHwUEtMqXpYMbfdwG4gYewJCLpyzd7qxdPAYC4LcHLqG5kmKuUgEBTpNEuYVPXGHN4Ud2MbDhShrqJ5GNv",
+      "details": {
+        "liquidity": "8356812",
+        "tickLower": -540,
+        "tickUpper": 480
+      }
+    },
+    {
+      "kind": "external-swap",
+      "signature": "kKVXDo1iLSsZqEytZ1bT4HEN76F6JtfkCfGYpSdBXw2PrgbfvhFzQF9g9jegE3NbZcgm2BQycWt6hxbYwNiXvPs",
+      "details": {
+        "trader": "9rtNtZbhKghVaeqM84UW2DJxh2hHFgRp5aEhFvnUSjUz",
+        "direction": "W11A-to-W11B",
+        "amountIn": "25000000",
+        "expectedOut": "24657056",
+        "minimumOut": "23917344",
+        "actualOut": "24657056",
+        "priceBefore": "0.9995612407710891",
+        "priceAfter": "0.9780639302623283",
+        "feeLamports": "5000"
+      }
+    },
+    {
+      "kind": "external-swap",
+      "signature": "2HwaYXiC6Yg4GGsQXWLVTAYUm4ZV3VGM6zaUSshQ2giR5kqgPfpjqdQL8A9VTFidj2ngUHxaKEMZPSS9emhnkEvj",
+      "details": {
+        "trader": "9rtNtZbhKghVaeqM84UW2DJxh2hHFgRp5aEhFvnUSjUz",
+        "direction": "W11B-to-W11A",
+        "amountIn": "25000000",
+        "expectedOut": "25218031",
+        "minimumOut": "24461490",
+        "actualOut": "25218031",
+        "priceBefore": "0.9780639302623283",
+        "priceAfter": "0.9998070897451544",
+        "feeLamports": "5000"
+      }
+    },
+    {
+      "kind": "collect-fees",
+      "signature": "3Yv429SSaSwxGgSkPp5Gxz4MydATarFd3t2GyczW1q6vKUbFiZJ762YyxgDTzQ9b1jFL4CZidMwBvw5z85dtdD3D",
+      "details": {
+        "primaryCollected": "192",
+        "secondaryCollected": "192"
+      }
+    },
+    {
+      "kind": "close-position",
+      "signature": "ZanBRQZpXxDSpqkQ5xf8R5PDTzSg8hUGPqzMA2ZKWmeTQFdtmWgArepBUtfAm86VW4s9i87SoqzhDwqqh1reNYu",
+      "details": {
+        "primaryReturned": "198972",
+        "secondaryReturned": "221798",
+        "minimumAmount0": "196982",
+        "minimumAmount1": "219580"
+      }
+    },
+    {
+      "kind": "swap",
+      "signature": "2CZZcJJWAjzBXJSZJyEfky3hYApwJe3hKEBg2Xxxxdn4JzQvYGp1HRYQBWCzXSNnUDLuaE2iV2pFmoXXAk2yo7xn",
+      "details": {
+        "input": "0.02 W11B",
+        "output": "0.019953 W11A",
+        "expectedOutput": "19953",
+        "minimumOutput": "19753",
+        "priceBefore": "0.9998070897451544",
+        "priceAfter": "0.9998246442753056"
+      }
+    },
+    {
+      "kind": "open-position",
+      "signature": "3Fs4WcWcCir9FmJf8LHxf5KdbcCA9v62Dz7WJLe7H13uj12b2cyQ7bcznmNb9nqRGU59nN8CbZoVDPLi4APj6bZK",
+      "details": {
+        "liquidity": "8403076",
+        "tickLower": -540,
+        "tickUpper": 480
+      }
+    },
+    {
+      "kind": "rebalance",
+      "signature": "2CZZcJJWAjzBXJSZJyEfky3hYApwJe3hKEBg2Xxxxdn4JzQvYGp1HRYQBWCzXSNnUDLuaE2iV2pFmoXXAk2yo7xn",
+      "details": {
+        "direction": "secondary-to-primary",
+        "amount": "0.02",
+        "reopenedPosition": "GYUY2EXyYRCSsyr4uMXbbru9Ev3spNX8aP1wXXqzxeSD"
+      }
+    },
+    {
+      "kind": "close-position",
+      "signature": "4eZs6FSbZ4rehsivinjc1MpUtifaVhpjCfTGKtMoK2PNEqhHgjX284tZJAnVZEy75BS8Xk7zfYTe4qsy9oBKh9Hm",
+      "details": {
+        "primaryReturned": "199999",
+        "secondaryReturned": "223099",
+        "minimumAmount0": "197999",
+        "minimumAmount1": "220868"
+      }
+    },
+    {
+      "kind": "swap",
+      "signature": "5H4RFZHmc8s1hzaRt6eQHN1UgCHSr8TCcJsZGu3AWyQ8yoFdLAed9vNFBFUQJFxHxr77Gvq1tJg6EBFiUEKgaLu1",
+      "details": {
+        "input": "0.23051 W11B",
+        "output": "0.22995 W11A",
+        "expectedOutput": "229950",
+        "minimumOutput": "227650",
+        "priceBefore": "0.9998246442753056",
+        "priceAfter": "1.000026979498352"
+      }
+    },
+    {
+      "kind": "return-to-single-asset",
+      "signature": "5H4RFZHmc8s1hzaRt6eQHN1UgCHSr8TCcJsZGu3AWyQ8yoFdLAed9vNFBFUQJFxHxr77Gvq1tJg6EBFiUEKgaLu1",
+      "details": {
+        "secondaryInput": "230510",
+        "primaryOutput": "229950"
+      }
+    },
+    {
+      "kind": "deposit",
+      "signature": "5K7bvadEhm62xwQnCPBbKgXpMtLvxngsMrW3Jyhib8ur4WmpveGsRFP4AVPjG2dfPVG2HvPUPcw9i6tmfJF9fqHz",
+      "details": {
+        "amount": "1000000",
+        "sharesMinted": "990467"
+      }
+    },
+    {
+      "kind": "withdraw",
+      "signature": "3D6b7sPuzmWZBddfR4aCtiCraCcq6AATcHQKrC6kTQWFwFo61cCdEL4Y8xkgZcoiURJ6oP7oTZHTnaZwbV4M9kxa",
+      "details": {
+        "sharesBurned": "990467",
+        "userTokenDelta": "-1"
+      }
+    }
+  ],
+  "sol": {
+    "beforeDeployment": "20.17665492",
+    "afterDeployment": "17.011519",
+    "beforeSetup": "17.011519",
+    "afterSetup": "17.00184192",
+    "afterSuccessfulSwap": "16.992501",
+    "final": "16.992491"
+  },
+  "deployment": {
+    "programDataAddress": "Cd4BZ8EBB2rScJgCzTWn8BZgqyEFuNCipN21mDQgosLa",
+    "programDataLength": 622112,
+    "binarySha256": "f85ba76f2cfded6540c3c7678f8fac5ed119204b97e71980bc6ae1cb96ea9619",
+    "transport": "tpu",
+    "slot": 527675970
+  },
+  "swap": {
+    "amountIn": "230510",
+    "expectedAmountOut": "229950",
+    "minimumAmountOut": "227650",
+    "actualAmountOut": "229950",
+    "poolPriceBefore": "0.9998246442753056",
+    "poolPriceAfter": "1.000026979498352",
+    "vaultPrimaryBefore": "1749116",
+    "vaultSecondaryBefore": "230510",
+    "vaultPrimaryAfter": "1979066",
+    "vaultSecondaryAfter": "0",
+    "feeLamports": "5000",
+    "innerRaydiumCpi": true
+  },
+  "finalAccounting": {
+    "vaultPrimaryBalance": "1979067",
+    "vaultSecondaryBalance": "0",
+    "shareSupply": "1980000",
+    "resumedDepositAmount": "1000000",
+    "sharesMintedAndBurned": "990467",
+    "userPrimaryTokenDelta": "-1",
+    "activePosition": false,
+    "verifiedBy": "resume-accounting.ts"
+  },
+  "externalTraderAddress": "9rtNtZbhKghVaeqM84UW2DJxh2hHFgRp5aEhFvnUSjUz"
 }

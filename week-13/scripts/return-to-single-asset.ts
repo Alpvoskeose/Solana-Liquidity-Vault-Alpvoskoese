@@ -41,7 +41,7 @@ async function main(): Promise<void> {
     signature,
     details: {
       secondaryInput: secondary.amount.toString(),
-      primaryOutput: "verified by swap transaction balances",
+      primaryOutput: config.swap?.actualAmountOut ?? "unavailable",
     },
   });
   writeConfig(config);
@@ -53,7 +53,9 @@ async function main(): Promise<void> {
   }, null, 2));
 }
 
-main().catch((error: unknown) => {
-  console.error("Week 13 return-to-single-asset failed:", error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error: unknown) => {
+    console.error("Week 13 return-to-single-asset failed:", error);
+    process.exitCode = 1;
+  });
+}

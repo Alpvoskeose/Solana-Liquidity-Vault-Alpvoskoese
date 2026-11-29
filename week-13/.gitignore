@@ -1,6 +1,7 @@
 target/
 node_modules/
 .anchor/
+.devnet-tmp/
 .env
 .env.*
 !.env.example

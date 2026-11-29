@@ -193,7 +193,9 @@ async function main(): Promise<void> {
   await executeVaultSwap(await openDevnetContext(), inputSecondary, amountText);
 }
 
-main().catch((error: unknown) => {
-  console.error("Week 13 Vault swap failed:", error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error: unknown) => {
+    console.error("Week 13 Vault swap failed:", error);
+    process.exitCode = 1;
+  });
+}

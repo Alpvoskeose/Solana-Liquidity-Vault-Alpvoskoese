@@ -1,71 +1,87 @@
 # Week 13 — управление CLMM-позицией через Vault
 
-## Цель
+## Цель и архитектура
 
-Добавить к Liquidity Vault управление одной позицией Raydium CLMM: открыть позицию, собирать накопленные комиссии, закрыть позицию, а также безопасно подготовить Vault к повторному размещению ликвидности. Все операции с позицией выполняются программой через CPI; authority — PDA Vault. Предыдущие недели не меняются.
+Week 13 расширяет Liquidity Vault управлением одной позицией Raydium CLMM: открыть позицию, собирать комиссии, закрыть позицию и ребалансировать активы. Все операции с позицией выполняются Anchor-программой через CPI; token accounts и NFT позиции контролирует PDA Vault. Отдельный скрипт создаёт временный торговый кошелёк только локально и напрямую меняет токены через официальный Raydium SDK, чтобы генерировать комиссии для активной позиции.
 
-## AMM, CLMM и диапазон
+- `vault_state` хранит mint-пару, балансы обоих хранилищ, shares и состояние позиции.
+- Открытие создаёт position NFT и добавляет ликвидность в выбранном диапазоне. NFT token account принадлежит PDA Vault.
+- Сбор комиссий, уменьшение ликвидности и закрытие позиции идут CPI в Raydium CLMM с подписью Vault PDA.
+- Для исключения неверной share-бухгалтерии deposit/withdraw блокируются при активной позиции или ненулевом балансе второго токена. После закрытия позиции и обмена остатка обратно на W11A эти операции снова доступны.
+- Скрипт отказывается от пула с активными reward emissions: управление дополнительными наградами не реализовано.
 
-В обычном AMM ликвидность обычно участвует в обмене по всему ценовому диапазону. В CLMM поставщик задаёт нижнюю и верхнюю границы: его ликвидность используется только пока цена находится внутри этого диапазона. При выходе цены за границу позиция становится односторонней и перестаёт зарабатывать торговые комиссии до возвращения цены в диапазон либо ребалансировки.
+В обычном AMM ликвидность участвует в обменах на всём ценовом диапазоне. CLMM концентрирует её между нижним и верхним тиками; за пределами диапазона позиция становится односторонней и не зарабатывает торговые комиссии. Узкий диапазон может повысить долю комиссий на задействованный капитал, но цена быстрее его покидает, поэтому позицию надо чаще отслеживать и ребалансировать.
 
-Скрипт открытия вычисляет границы примерно на 5% ниже и выше текущей цены и округляет их по tick spacing пула. Это учебный стартовый диапазон, а не инвестиционная рекомендация. Более узкий диапазон может эффективнее использовать капитал и получать большую долю комиссий, но быстрее становится неактивным и требует чаще отслеживать цену и ребалансировать позицию.
-
-Цена и границы не зафиксированы в документации: их следует получать перед операцией через `yarn verify:devnet` и `yarn position:open`. Цена CLMM меняется после каждого обмена.
-
-## Реализация
-
-- `vault_state` хранит детерминированные адреса NFT mint, NFT token account, Raydium personal position, диапазон и ликвидность позиции.
-- Открытие создаёт позицию с NFT, принадлежащим PDA Vault, и добавляет ликвидность в ту же транзакцию с проверкой допустимых сумм токенов.
-- Сбор комиссий, уменьшение ликвидности и закрытие позиции выполняются CPI в Raydium CLMM. Вызовы с PDA authority подписываются `invoke_signed`.
-- Скрипты сверяют сохранённые адреса с PDA, выводят текущий баланс/цену, проверяют подтверждённые транзакции и наличие Raydium inner instruction.
-- Текущий share accounting оценивает только базовый токен, а не совокупную стоимость токенов и ликвидности позиции. Поэтому deposit/withdraw блокируются при активной позиции или ненулевых вторичных активах. Программа не выпускает shares после торговли или управления позицией.
-- Пулы с активными reward emissions пока отклоняются скриптами: сбор таких наград не реализован.
-
-## Публичные Devnet-адреса
+## Devnet-адреса
 
 | Объект | Адрес |
 |---|---|
-| Настроенный Program ID Week 13 | [HoP4zCHEA73gfjMkJie5tXxszwyYACBPbEP4fGBDbKgr](https://explorer.solana.com/address/HoP4zCHEA73gfjMkJie5tXxszwyYACBPbEP4fGBDbKgr?cluster=devnet) |
+| Vault Week 13 Program ID | [HoP4zCHEA73gfjMkJie5tXxszwyYACBPbEP4fGBDbKgr](https://explorer.solana.com/address/HoP4zCHEA73gfjMkJie5tXxszwyYACBPbEP4fGBDbKgr?cluster=devnet) |
+| ProgramData | [Cd4BZ8EBB2rScJgCzTWn8BZgqyEFuNCipN21mDQgosLa](https://explorer.solana.com/address/Cd4BZ8EBB2rScJgCzTWn8BZgqyEFuNCipN21mDQgosLa?cluster=devnet) |
 | Raydium CLMM Program ID | [DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH](https://explorer.solana.com/address/DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH?cluster=devnet) |
 | Пул W11A/W11B | [889kbXvW5YXzx9qpfwLw3NbhKQMsGMccPhYRRzNCVrH1](https://explorer.solana.com/address/889kbXvW5YXzx9qpfwLw3NbhKQMsGMccPhYRRzNCVrH1?cluster=devnet) |
 | W11A mint, 6 decimals | [6j2Zgf3zVJ4A98qVPpBYZ1s8q8Ea4XrqqcAtbGLt38xq](https://explorer.solana.com/address/6j2Zgf3zVJ4A98qVPpBYZ1s8q8Ea4XrqqcAtbGLt38xq?cluster=devnet) |
 | W11B mint, 6 decimals | [F3Qyz9uuMWzwFGXCwCn2DVbY4TubYbNTBgb2yP8QJBpk](https://explorer.solana.com/address/F3Qyz9uuMWzwFGXCwCn2DVbY4TubYbNTBgb2yP8QJBpk?cluster=devnet) |
+| Vault state PDA | [DhemQHSGW47JgzeBfJKNyPbbvnkFYizSpYfNkURdfudz](https://explorer.solana.com/address/DhemQHSGW47JgzeBfJKNyPbbvnkFYizSpYfNkURdfudz?cluster=devnet) |
+| W11A Vault token account | [EcUW5vww74Y7K1433mCYNL9AjcMAdWSmWViQY1pveN1f](https://explorer.solana.com/address/EcUW5vww74Y7K1433mCYNL9AjcMAdWSmWViQY1pveN1f?cluster=devnet) |
+| W11B Vault token account | [3r85DbFMRReWZwKRwVHRfnzWeBxi3MLYLjxtWp1zJczQ](https://explorer.solana.com/address/3r85DbFMRReWZwKRwVHRfnzWeBxi3MLYLjxtWp1zJczQ?cluster=devnet) |
+| Share mint | [6fTppcHyKZzqUQ6CZmspLBGunFTE9e5me3MkM8p3hzpi](https://explorer.solana.com/address/6fTppcHyKZzqUQ6CZmspLBGunFTE9e5me3MkM8p3hzpi?cluster=devnet) |
 
-Pool vaults, AMM config, wallet, expected token order and RPC are recorded in [`devnet-vault.json`](./devnet-vault.json). Vault account addresses and position details are filled in only after their actual Devnet transactions succeed.
+Pool vaults, AMM config, observation state, tick-array bitmap extension, token accounts, PDA positions and all signatures are recorded in [`devnet-vault.json`](./devnet-vault.json). Two positions were opened and closed during the exercise:
 
-**Статус Devnet:** программа Week 13 не развернута, Vault и позиция Week 13 не созданы; подтверждённых транзакций Week 13 нет. Поэтому ссылки на Program ID выше показывают только настроенный публичный адрес, а не подтверждение публикации. Последний известный баланс кошелька из предыдущей проверки — `0.17665492 SOL`; текущий баланс здесь не перепроверялся. Бинарник занимает `622112` байт. Rent-exempt расчёт Devnet для ProgramData (622157 байт с метаданными loader) и Program account (36 байт) составляет `3.1612078 SOL` и `0.00083312 SOL` соответственно, итого минимум `3.16204092 SOL` только для конечных аккаунтов, до комиссий и возможного временного буфера. При указанном последнем балансе средств недостаточно; деплой и платные Devnet-операции не выполнялись.
+1. NFT [7opsV5dybp5APo5hRXLiwfhzJ6787zqTeDogzJ75wHU5](https://explorer.solana.com/address/7opsV5dybp5APo5hRXLiwfhzJ6787zqTeDogzJ75wHU5?cluster=devnet), personal position [EN1nu1bRa8ZF1W1CgqxCU4xfb9y7SBh79ova38mJyUfL](https://explorer.solana.com/address/EN1nu1bRa8ZF1W1CgqxCU4xfb9y7SBh79ova38mJyUfL?cluster=devnet).
+2. Rebalanced NFT [Hxh7qrqYzsLdu7KPR1s6GLpdkJLsXTvEKyT6fib8S7XJ](https://explorer.solana.com/address/Hxh7qrqYzsLdu7KPR1s6GLpdkJLsXTvEKyT6fib8S7XJ?cluster=devnet), personal position [GYUY2EXyYRCSsyr4uMXbbru9Ev3spNX8aP1wXXqzxeSD](https://explorer.solana.com/address/GYUY2EXyYRCSsyr4uMXbbru9Ev3spNX8aP1wXXqzxeSD?cluster=devnet).
 
-## Команды
+Обе позиции использовали ticks `-540..480`, диапазон цены W11B/W11A `0.9474346644..1.0491681375` (около ±5% от spot price). На конец сценария активной позиции нет.
 
-Запускайте из каталога `week-13`. Кошелёк загружается локально из `ANCHOR_WALLET` или стандартного `~/.config/solana/id.json`; ключи не хранятся в проекте.
+## Подтверждённые Devnet-результаты
+
+Деплой выполнен существующим бинарником размером `622112` байт и Program ID через TPU (`--use-tpu-client --use-quic`; `--use-rpc` не использовался). Хэш бинарника и слот записаны в конфигурации.
+
+| Сценарий | Результат и Explorer |
+|---|---|
+| Deploy Week 13 | [3X4Yy78kyBAEojaszp2m8ZDzPXfybCqG3gmD1fEScfL7vsZnp9ymqKZW4QKCbv8ht8DVHVAZBztDLdpNe78GkApQ](https://explorer.solana.com/tx/3X4Yy78kyBAEojaszp2m8ZDzPXfybCqG3gmD1fEScfL7vsZnp9ymqKZW4QKCbv8ht8DVHVAZBztDLdpNe78GkApQ?cluster=devnet) |
+| Инициализация Vault и депозит | [Initialize](https://explorer.solana.com/tx/66jCsShQBKxybh6kkuBty6Y5otJUiRC9uvfoAyTsAwmBU6pbaMy6TRqNhYjwXq93iYKr1XobhgQqfNRZK4gk1SMo?cluster=devnet), [deposit](https://explorer.solana.com/tx/2K41xKvToQSpafuzMnGe3AB3JxKEk8KGNKMGT8J3SqABwrbAEujACdFaqmyz3hQ68tY67oCz9vLStL559o7brmSk?cluster=devnet) |
+| Swap через Vault CPI перед открытием позиции | [0.25 W11A → 0.249292 W11B](https://explorer.solana.com/tx/7bsGMf9pAkTdYdWPn9ST6Qj5gojtV2ehV5wDf2NBQHMRT7TftFpUajGwdm2WHX7JjHqsQsZtWE6M3EZGPqyunPN?cluster=devnet); цена `0.9997805843 → 0.9995612408` |
+| Открытие первой позиции | [Open](https://explorer.solana.com/tx/r4zQswHwUEtMqXpYMbfdwG4gYewJCLpyzd7qxdPAYC4LcHLqG5kmKuUgEBTpNEuYVPXGHN4Ud2MbDhShrqJ5GNv?cluster=devnet) |
+| Два прямых swap с отдельного кошелька `9rtNtZbhKghVaeqM84UW2DJxh2hHFgRp5aEhFvnUSjUz` | [25 W11A → 24.657056 W11B](https://explorer.solana.com/tx/kKVXDo1iLSsZqEytZ1bT4HEN76F6JtfkCfGYpSdBXw2PrgbfvhFzQF9g9jegE3NbZcgm2BQycWt6hxbYwNiXvPs?cluster=devnet), затем [25 W11B → 25.218031 W11A](https://explorer.solana.com/tx/2HwaYXiC6Yg4GGsQXWLVTAYUm4ZV3VGM6zaUSshQ2giR5kqgPfpjqdQL8A9VTFidj2ngUHxaKEMZPSS9emhnkEvj?cluster=devnet). Подписи транзакций — отдельный торговый кошелёк, Program ID Vault не является swap-программой этих двух сделок. Временный signer и его token accounts очищены; приватный ключ не сохранён в Git.
+| Сбор комиссий позиции | [Collect](https://explorer.solana.com/tx/3Yv429SSaSwxGgSkPp5Gxz4MydATarFd3t2GyczW1q6vKUbFiZJ762YyxgDTzQ9b1jFL4CZidMwBvw5z85dtdD3D?cluster=devnet): `192` raw units (`0.000192`) каждого токена |
+| Закрытие первой позиции | [Close](https://explorer.solana.com/tx/ZanBRQZpXxDSpqkQ5xf8R5PDTzSg8hUGPqzMA2ZKWmeTQFdtmWgArepBUtfAm86VW4s9i87SoqzhDwqqh1reNYu?cluster=devnet) |
+| Ребалансировка: обратный swap и повторное открытие | [0.02 W11B → 0.019953 W11A](https://explorer.solana.com/tx/2CZZcJJWAjzBXJSZJyEfky3hYApwJe3hKEBg2Xxxxdn4JzQvYGp1HRYQBWCzXSNnUDLuaE2iV2pFmoXXAk2yo7xn?cluster=devnet), [reopen](https://explorer.solana.com/tx/3Fs4WcWcCir9FmJf8LHxf5KdbcCA9v62Dz7WJLe7H13uj12b2cyQ7bcznmNb9nqRGU59nN8CbZoVDPLi4APj6bZK?cluster=devnet) |
+| Возврат к одному токену | [Close второй позиции](https://explorer.solana.com/tx/4eZs6FSbZ4rehsivinjc1MpUtifaVhpjCfTGKtMoK2PNEqhHgjX284tZJAnVZEy75BS8Xk7zfYTe4qsy9oBKh9Hm?cluster=devnet), [0.23051 W11B → 0.22995 W11A](https://explorer.solana.com/tx/5H4RFZHmc8s1hzaRt6eQHN1UgCHSr8TCcJsZGu3AWyQ8yoFdLAed9vNFBFUQJFxHxr77Gvq1tJg6EBFiUEKgaLu1?cluster=devnet) |
+| Deposit/withdraw после закрытия позиции | [Deposit 1 W11A](https://explorer.solana.com/tx/5K7bvadEhm62xwQnCPBbKgXpMtLvxngsMrW3Jyhib8ur4WmpveGsRFP4AVPjG2dfPVG2HvPUPcw9i6tmfJF9fqHz?cluster=devnet) и [withdraw 990467 shares](https://explorer.solana.com/tx/3D6b7sPuzmWZBddfR4aCtiCraCcq6AATcHQKrC6kTQWFwFo61cCdEL4Y8xkgZcoiURJ6oP7oTZHTnaZwbV4M9kxa?cluster=devnet); share supply после сценария — `1,980,000` raw units |
+
+Начальная цена пула перед первым swap была `0.9997805842820624` W11B за W11A. После всех swaps последнее записанное значение — `1.000026979498352`. Итоговые балансы Vault: `1.979067 W11A`, `0 W11B`; цена/доступная ликвидность пула остаются внешним состоянием Raydium.
+
+До деплоя кошелёк имел `20.17665492 SOL`; после деплоя — `17.011519 SOL`; после setup и операций — `16.992491 SOL`. Разница на деплое составила `3.16513592 SOL`, включая rent loader-аккаунтов и комиссии. Текущий баланс сохранён в `devnet-vault.json`.
+
+## Запуск
+
+Из каталога `week-13`:
 
 ```bash
 yarn install --frozen-lockfile
 yarn build
 yarn typecheck
 cargo test --manifest-path programs/liquidity_vault/Cargo.toml
-```
+anchor test --provider.cluster localnet
 
-После пополнения Devnet-кошелька и отдельного деплоя с Program ID из `Anchor.toml`:
-
-```bash
 yarn setup:devnet
-yarn verify:devnet
 yarn swap:devnet primary-to-secondary 0.25
 yarn position:open 0.2
-yarn position:verify
+yarn position:external-trades
 yarn position:collect-fees
-yarn position:close
+yarn position:rebalance secondary-to-primary 0.02
 yarn return:single-asset
-yarn position:rebalance primary-to-secondary 0.25
+yarn accounting:resume
+yarn verify:devnet
 ```
 
-`setup:devnet` идемпотентен к уже созданным аккаунтам и существующему депозиту. До открытия позиции необходимо иметь достаточный баланс обоих токенов в Vault; swap возможен только без активной позиции. `return:single-asset` закрывает позицию и меняет весь остаток вторичного токена обратно на основной. `position:rebalance` закрывает текущую позицию, выполняет заданный swap и открывает позицию снова; проверяйте баланс и цену перед запуском. Каждый платный шаг требует Devnet SOL на комиссию и rent.
+`position:external-trades` резервирует небольшой тестовый баланс отдельному локальному signer-файлу с правами `0600`, выполняет по одному swap в каждом направлении и возвращает остатки SOL/токенов. Файл игнорируется Git и удаляется после подтверждённой очистки. Программа развёртывается через TPU; скрипты Devnet проверяют genesis hash и работают только с Devnet.
 
-## Проверки и фактический результат
+## Проверки и ограничения
 
-- `anchor build` — успешно после последних изменений программы.
-- `yarn typecheck` — успешно после добавления скриптов позиции и ребалансировки.
-- `cargo test --manifest-path programs/liquidity_vault/Cargo.toml` — 13 Rust unit tests passed.
-- `anchor test --provider.cluster localnet` — 12 integration tests passed, включая проверку, что deposit/withdraw не меняют токен- и share-балансы при наличии вторичных активов.
-- Реальный Devnet CPI, создание позиции, сбор комиссий и закрытие не выполнялись из-за недостатка средств на деплой; результаты не симулировались и не представлены как подтверждённые.
+- `anchor build`, `yarn typecheck`, 13 Rust unit-тестов и 12 Localnet integration-тестов прошли до Devnet-сценария. После исправления PDA nonce и безопасных entrypoint guards TypeScript typecheck также прошёл.
+- На Devnet подтверждены открытие, прямые swaps отдельного кошелька, комиссии, закрытие, обратные swaps, повторное открытие/закрытие и восстановление deposit/withdraw. В транзакциях Vault присутствует Raydium CPI; прямые сделки trader wallet адресованы CLMM напрямую.
+- Публичный Devnet RPC периодически отвечал `429`; отдельные SDK/CLI запросы автоматически повторялись и финальные транзакции подтверждены. Последний агрегированный `verify:devnet` остановился на RPC 429 до проверки транзакций; итоговые balances/accounting были подтверждены скриптом `resume-accounting.ts`, а агрегированная проверка успешно проходила после ребалансировки.
+- Shares не оценивают активы внутри CLMM и не пересчитываются по рыночной стоимости. Поэтому доли можно безопасно вносить/погашать только когда позиция закрыта и вторичное хранилище пусто.

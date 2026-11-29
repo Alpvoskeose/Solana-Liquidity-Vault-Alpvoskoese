@@ -17,6 +17,7 @@ import {
   openDevnetContext,
   TOKEN_ACCOUNT_SIZE,
   TOKEN_PROGRAM_ID,
+  PositionRecord,
   writeConfig,
 } from "./common";
 
@@ -196,7 +197,7 @@ export async function openPosition(
     throw new Error("Personal-position state does not match the confirmed Vault operation.");
   }
 
-  config.position = {
+  const positionRecord: PositionRecord = {
     nftMint: accounts.positionNftMint.toBase58(),
     nftAccount: accounts.positionNftAccount.toBase58(),
     personalPosition: accounts.personalPosition.toBase58(),
@@ -211,6 +212,9 @@ export async function openPosition(
     liquidity: finalPosition.liquidity.toString(),
     openSignature: signature,
   };
+  config.position = positionRecord;
+  config.positions ??= [];
+  config.positions.push({ ...positionRecord });
   config.transactions.positionOpen = signature;
   config.operations.push({
     kind: "open-position",
@@ -233,7 +237,9 @@ export async function openPosition(
   }, null, 2));
 }
 
-main().catch((error: unknown) => {
-  console.error("Week 13 position opening failed:", error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error: unknown) => {
+    console.error("Week 13 position opening failed:", error);
+    process.exitCode = 1;
+  });
+}

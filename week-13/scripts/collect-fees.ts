@@ -76,6 +76,13 @@ async function main(): Promise<void> {
   }
   config.position.collectFeesSignatures ??= [];
   config.position.collectFeesSignatures.push(signature);
+  const positionHistory = config.positions?.find(
+    (position) => position.nftMint === config.position?.nftMint,
+  );
+  if (positionHistory) {
+    positionHistory.collectFeesSignatures ??= [];
+    positionHistory.collectFeesSignatures.push(signature);
+  }
   config.transactions.positionCollectFees = signature;
   config.operations.push({
     kind: "collect-fees",

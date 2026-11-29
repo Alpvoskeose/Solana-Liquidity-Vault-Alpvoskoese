@@ -15,6 +15,8 @@
     "position:open": "ts-node scripts/open-position.ts",
     "position:collect-fees": "ts-node scripts/collect-fees.ts",
     "position:close": "ts-node scripts/close-position.ts",
+    "position:external-trades": "ts-node scripts/external-trades.ts",
+    "accounting:resume": "ts-node scripts/resume-accounting.ts",
     "position:rebalance": "ts-node scripts/rebalance.ts",
     "return:single-asset": "ts-node scripts/return-to-single-asset.ts",
     "position:verify": "yarn verify:devnet"

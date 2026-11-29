@@ -42,7 +42,9 @@ async function main(): Promise<void> {
   }, null, 2));
 }
 
-main().catch((error: unknown) => {
-  console.error("Week 13 rebalance failed:", error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error: unknown) => {
+    console.error("Week 13 rebalance failed:", error);
+    process.exitCode = 1;
+  });
+}

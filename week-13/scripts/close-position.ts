@@ -100,6 +100,10 @@ export async function closePosition(ctx: DevnetContext): Promise<void> {
 
   const primaryReturned = after[0].amount - before[0].amount;
   const secondaryReturned = after[1].amount - before[1].amount;
+  const closedPosition = config.positions?.find(
+    (position) => position.nftMint === config.position?.nftMint,
+  );
+  if (closedPosition) closedPosition.closeSignature = signature;
   config.position = null;
   config.transactions.positionClose = signature;
   config.operations.push({
@@ -125,7 +129,9 @@ export async function closePosition(ctx: DevnetContext): Promise<void> {
   }, null, 2));
 }
 
-main().catch((error: unknown) => {
-  console.error("Week 13 position close failed:", error);
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch((error: unknown) => {
+    console.error("Week 13 position close failed:", error);
+    process.exitCode = 1;
+  });
+}
