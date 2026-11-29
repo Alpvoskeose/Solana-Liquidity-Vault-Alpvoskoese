@@ -4,6 +4,7 @@ import {
   createAccount,
   createMint,
   getAccount,
+  getMint,
   mintTo,
 } from "@solana/spl-token";
 import { strict as assert } from "node:assert";
@@ -64,13 +65,6 @@ async function main(): Promise<void> {
     payer.publicKey,
     anchor.web3.Keypair.generate(),
   );
-  const userShareAccount = await createAccount(
-    connection,
-    payer,
-    shareMint,
-    payer.publicKey,
-    anchor.web3.Keypair.generate(),
-  );
 
   const initializeSignature = await program.methods
     .initializeVault()
@@ -86,6 +80,14 @@ async function main(): Promise<void> {
       rent: anchor.web3.SYSVAR_RENT_PUBKEY,
     })
     .rpc();
+
+  const userShareAccount = await createAccount(
+    connection,
+    payer,
+    shareMint,
+    payer.publicKey,
+    anchor.web3.Keypair.generate(),
+  );
 
   const cardSignature = await program.methods
     .createUserCard()
@@ -122,8 +124,23 @@ async function main(): Promise<void> {
   const afterUserToken = await getAccount(connection, userTokenAccount);
   const afterUserShares = await getAccount(connection, userShareAccount);
   const afterFee = await getAccount(connection, feeWallet);
+  const afterVaultTokens = await getAccount(connection, vaultTokenAccount);
+  const shareMintData = await getMint(connection, shareMint, "confirmed");
   const vault = await program.account.vaultState.fetch(vaultState, "confirmed");
   const card = await program.account.userCard.fetch(userCard, "confirmed");
+
+  assert.equal(beforeUserToken.amount, 100_000_000n);
+  assert.equal(beforeUserShares.amount, 0n);
+  assert.equal(beforeFee.amount, 0n);
+  assert.equal(afterUserToken.amount, 0n);
+  assert.equal(afterUserShares.amount, 99_000_000n);
+  assert.equal(afterFee.amount, 1_000_000n);
+  assert.equal(afterVaultTokens.amount, 99_000_000n);
+  assert.equal(shareMintData.supply, 99_000_000n);
+  assert.equal(vault.totalTokens.toString(), "99000000");
+  assert.equal(vault.totalShares.toString(), "99000000");
+  assert.equal(card.deposited.toString(), "99000000");
+  assert.equal(card.shares.toString(), "99000000");
 
   const addressLink = (address: string) =>
     `https://explorer.solana.com/address/${address}?cluster=devnet`;
@@ -141,6 +158,8 @@ async function main(): Promise<void> {
         shareMint: shareMint.toBase58(),
         vaultTokenAccount: vaultTokenAccount.toBase58(),
         feeWallet: feeWallet.toBase58(),
+        userTokenAccount: userTokenAccount.toBase58(),
+        userShareAccount: userShareAccount.toBase58(),
         userCard: userCard.toBase58(),
         balancesBefore: {
           userToken: beforeUserToken.amount.toString(),
@@ -151,7 +170,9 @@ async function main(): Promise<void> {
           userToken: afterUserToken.amount.toString(),
           userShares: afterUserShares.amount.toString(),
           feeWallet: afterFee.amount.toString(),
-          vaultTokens: vault.totalTokens.toString(),
+          vaultTokens: afterVaultTokens.amount.toString(),
+          shareMintSupply: shareMintData.supply.toString(),
+          accountingTokens: vault.totalTokens.toString(),
           totalShares: vault.totalShares.toString(),
           cardDeposited: card.deposited.toString(),
           cardShares: card.shares.toString(),
@@ -176,6 +197,8 @@ async function main(): Promise<void> {
           shareMint: addressLink(shareMint.toBase58()),
           vaultTokenAccount: addressLink(vaultTokenAccount.toBase58()),
           feeWallet: addressLink(feeWallet.toBase58()),
+          userTokenAccount: addressLink(userTokenAccount.toBase58()),
+          userShareAccount: addressLink(userShareAccount.toBase58()),
           userCard: addressLink(userCard.toBase58()),
         },
       },
