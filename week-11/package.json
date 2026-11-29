@@ -1,0 +1,27 @@
+{
+  "name": "liquidity-vault-week-11",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "packageManager": "yarn@1.22.22",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "tokens:devnet": "ts-node scripts/create-tokens.ts",
+    "pool:devnet": "ts-node scripts/create-pool.ts",
+    "position:devnet": "ts-node scripts/open-position.ts",
+    "info:devnet": "ts-node scripts/fetch-info.ts"
+  },
+  "dependencies": {
+    "@raydium-io/raydium-sdk-v2": "0.2.87-alpha",
+    "@solana/spl-token": "0.4.9",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "5.2.3",
+    "decimal.js": "10.4.3"
+  },
+  "devDependencies": {
+    "@types/bn.js": "5.1.5",
+    "@types/node": "22.10.2",
+    "ts-node": "10.9.2",
+    "typescript": "5.3.3"
+  }
+}

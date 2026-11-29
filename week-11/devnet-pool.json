@@ -1,0 +1,77 @@
+{
+  "cluster": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "raydium": {
+    "clmmProgramId": "DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH",
+    "ammConfigId": "CD4aJtX11cqTCAc83nxSPkkh5JW2yjD6uwHeovjqQ1qu",
+    "tickSpacing": 60,
+    "tradeFeeRate": 2500
+  },
+  "programs": {
+    "tokenProgramId": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "token2022ProgramId": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+    "associatedTokenProgramId": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+    "metadataProgramId": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s",
+    "systemProgramId": "11111111111111111111111111111111"
+  },
+  "tokens": {
+    "alpha": {
+      "symbol": "W11A",
+      "name": "Week 11 Token Alpha",
+      "decimals": 6,
+      "supply": "10000",
+      "mint": "6j2Zgf3zVJ4A98qVPpBYZ1s8q8Ea4XrqqcAtbGLt38xq",
+      "mintSignature": "4yCa3VoFVDoqKMMmmZJ6s1K2PnY42y2mKgiJH9dqivusi9WFuGEWKPja1t2te2e7zZbwjnVRuKycjmK1vdffwh6r",
+      "ata": "7NTpHNciScTY8tvx28yTxBqBxXVWv7GiZJMcthrhGDhS",
+      "ataSignature": "2Fhzc9Zx6G5u5r1hQMznmSfBBWPDNMcZyNLhABbmcDcT8y5YZSaQuhiAcCPAMWmc34JJpETHZT34Ac4X3QBrf53B",
+      "mintToSignature": "4qqXWJBKqoafzDAGAQkNKAgChSBaujYXXB1XzCF8siA11ruu5wRr8aBPSr4CBEHPEJUR3vd297ELepkXKCGE9Qt9"
+    },
+    "beta": {
+      "symbol": "W11B",
+      "name": "Week 11 Token Beta",
+      "decimals": 6,
+      "supply": "10000",
+      "mint": "F3Qyz9uuMWzwFGXCwCn2DVbY4TubYbNTBgb2yP8QJBpk",
+      "mintSignature": "2R7jtiW68PNBH4WfoT2FhuP1XPJpzVaPDKakJBANz2NCJBNMQ9S3eAbdMqfxtatFZPhhGhAhTwUfAvq5t52UuGTL",
+      "ata": "FMx4MbVrzQLU7FeN6FXy3ytS2cF1woMGzbRdFyqsNVsX",
+      "ataSignature": "2FbyxHqBZ2dSA1PDAa3vTpJMntnRgFYvH1mz6dUkPMV6n5rP6uuK7uqHskBxttTw2Pf7jXW85LGTqjnkgFtar7tA",
+      "mintToSignature": "5TPx2e7ktDVuCmLVJRMeG1MzykVfRYqg6W5pfvJ5KWf4hfLXR6ChXuQ5j3g935UCdwsBR5ZZW6jBzoxRamGiKVuE"
+    }
+  },
+  "wallet": "8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF",
+  "pool": {
+    "id": "889kbXvW5YXzx9qpfwLw3NbhKQMsGMccPhYRRzNCVrH1",
+    "mintA": "6j2Zgf3zVJ4A98qVPpBYZ1s8q8Ea4XrqqcAtbGLt38xq",
+    "mintB": "F3Qyz9uuMWzwFGXCwCn2DVbY4TubYbNTBgb2yP8QJBpk",
+    "tokenVaultA": "q8B7jJ7nMqSgYadpj391CSHYqxLZUfXBwaforkUcFEJ",
+    "tokenVaultB": "Bwrth27u6ZP5o1jZ88WcxW6QDFK6UGbs7pDMvcPvCQcd",
+    "observationState": "BpeiTF6gHJwscV7Fu7aJ68T4gVakSnEk1if5nHtV8Zys",
+    "tickArrayBitmapExtension": "7aHnisaQ1HvZ2jC8y9Dd16iS1ArJoHa2JHdvm1R3qbkv",
+    "initialPriceMintAperMintB": "1",
+    "tickSpacing": 60,
+    "createSignature": "5o7brzj8ajUHjLL5KfaSbGSwKCunR6GNbGWutt1oL8a3fFEKQjpgtLcUVShLreDxFebZMLbKQZaAkK4HxHDJzU6b",
+    "currentPriceMintAperMintB": "1",
+    "liquidity": "2272708300",
+    "tickLower": -1080,
+    "tickUpper": 900,
+    "lowerPrice": "0.89763244330945058506",
+    "upperPrice": "1.09416936026020641922",
+    "position": {
+      "nftMint": "3C97idnj1yXa97hgfXF6ZKsA3qicoQuMmq67mU2fMfYZ",
+      "nftAccount": "3Z42o5qPh5GPMgB7vouf6pkxaCJai142c4E99cxpFEZm",
+      "personalPosition": "ArZjKXYhGivamFiiZNNTPw5fUWTKc1uSoTKyTf7gbzku",
+      "protocolPosition": "8m7uBewbUNQo4xpKGxiV9QXhtMXdbu9GEB7cEgDckHaN",
+      "tickArrayLower": "6s3FhRpQUxSx9zntMKDvLQP6Nb1QgJxev6NsNqBLt8tR",
+      "tickArrayUpper": "498nJAxiAEFVQdGiGyKKKHWtjZQKoJxZJ1jXfZpXpFHr",
+      "lowerPrice": "0.89763244330945058506",
+      "upperPrice": "1.09416936026020641922",
+      "tickLower": -1080,
+      "tickUpper": 900,
+      "liquidity": "2272708300",
+      "openSignature": "L93ZdUSkKTmF6NwFp3HhmqCW7Nu7jULaH8utw889qPprkWsFPuzzotcSYg8pjRhzHwx3TK6rsZaBR8nhtFhfY4B",
+      "metadataAccount": "9Ye3PXjndc4YumyD7amhQ6jcxqBqeTPcGNAKWc9wf21F",
+      "protocolPositionInitialized": false,
+      "metadataAccountInitialized": false
+    }
+  }
+}
