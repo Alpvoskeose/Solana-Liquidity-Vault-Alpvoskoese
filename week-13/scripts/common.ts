@@ -218,7 +218,10 @@ export function tokenAmountString(amount: bigint, decimals: number): string {
   return fraction ? `${whole}.${fraction}` : whole.toString();
 }
 
-export async function connectDevnet(config: Week13Config): Promise<{
+export async function connectDevnet(
+  config: Week13Config,
+  requestIntervalMs = 0,
+): Promise<{
   connection: Connection;
   owner: Keypair;
 }> {
@@ -226,7 +229,17 @@ export async function connectDevnet(config: Week13Config): Promise<{
     throw new Error("Refusing to run outside Solana Devnet.");
   }
   const rpcUrl = process.env.SOLANA_RPC_URL ?? config.rpcUrl;
-  const connection = new Connection(rpcUrl, "confirmed");
+  let nextRequestAt = 0;
+  const connection = new Connection(rpcUrl, {
+    commitment: "confirmed",
+    fetchMiddleware: requestIntervalMs > 0
+      ? (_info, _init, fetch) => {
+        const requestAt = Math.max(Date.now(), nextRequestAt);
+        nextRequestAt = requestAt + requestIntervalMs;
+        setTimeout(() => fetch(_info, _init), requestAt - Date.now());
+      }
+      : undefined,
+  });
   const genesisHash = await connection.getGenesisHash();
   if (genesisHash !== DEVNET_GENESIS_HASH) {
     throw new Error(`RPC is not Solana Devnet (genesis hash ${genesisHash}).`);
@@ -243,9 +256,11 @@ export async function connectDevnet(config: Week13Config): Promise<{
   return { connection, owner };
 }
 
-export async function openDevnetContext(): Promise<DevnetContext> {
+export async function openDevnetContext(
+  requestIntervalMs = 0,
+): Promise<DevnetContext> {
   const config = readConfig();
-  const { connection, owner } = await connectDevnet(config);
+  const { connection, owner } = await connectDevnet(config, requestIntervalMs);
   const provider = new anchor.AnchorProvider(
     connection,
     new anchor.Wallet(owner),

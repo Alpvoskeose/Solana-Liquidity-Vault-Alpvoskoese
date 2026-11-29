@@ -31,8 +31,9 @@ function topLevelUsesProgram(
 }
 
 async function main(): Promise<void> {
+  const rpcRequestIntervalMs = 1_000;
   const config = readConfig();
-  const { connection, owner } = await connectDevnet(config);
+  const { connection, owner } = await connectDevnet(config, rpcRequestIntervalMs);
   const pool = await getValidatedPool({
     config,
     connection,
@@ -63,7 +64,7 @@ async function main(): Promise<void> {
     console.log(JSON.stringify(result, null, 2));
     return;
   }
-  const ctx = await openDevnetContext();
+  const ctx = await openDevnetContext(rpcRequestIntervalMs);
   const vaultStateAddress = new PublicKey(config.accounts.vaultState);
   const [vault, primary, secondary, shares] = await Promise.all([
     ctx.program.account.vaultState.fetch(vaultStateAddress),
