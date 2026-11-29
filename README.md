@@ -4,3 +4,4 @@
 
 - [Week 08 — каркас Liquidity Vault](./week-08/README.md)
 - [Week 09 — депозит и share-токены](./week-09/README.md)
+- [Week 10 — вывод и CPI](./week-10/README.md)
