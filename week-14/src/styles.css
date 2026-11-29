@@ -39,3 +39,33 @@
     a, select { transition: color 150ms ease, background-color 150ms ease; }
   }
 }
+
+@layer components {
+  .vault-page { @apply space-y-5; }
+  .vault-heading { @apply flex flex-wrap items-end justify-between gap-x-10 gap-y-6 pb-2; }
+  .network { @apply mb-3 w-fit rounded-full bg-vault-link/10 px-3 py-1 text-sm font-semibold text-vault-link; }
+  .wallet-controls { @apply flex flex-wrap items-center gap-3; }
+  .wallet-address { @apply grid max-w-full gap-1 text-sm; }
+  .wallet-address code, .vault-data code { @apply break-all; }
+  .vault-tabs { @apply flex flex-wrap items-center gap-2 border-b border-stone-200 pb-3; }
+  .vault-tabs .refresh { @apply sm:ml-auto; }
+  .vault-grid { @apply grid gap-4 md:grid-cols-2; }
+  .vault-card { @apply min-w-0 space-y-3 rounded-xl border border-stone-200 bg-card p-5 sm:p-6; }
+  .vault-card h2 { @apply text-lg font-semibold; }
+  .vault-card h3 { @apply mt-3 font-semibold text-vault-link; }
+  .vault-card p { @apply text-sm leading-relaxed text-stone-700; }
+  .vault-data { @apply divide-y divide-stone-200 text-sm; }
+  .vault-data div { @apply flex flex-wrap justify-between gap-x-4 gap-y-1 py-2; }
+  .vault-data dt { @apply text-stone-700; }
+  .vault-data dd { @apply max-w-full font-medium tabular-nums; }
+  .primary, .secondary { @apply w-fit rounded-lg border px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50; }
+  .primary { @apply border-vault-link bg-vault-link text-white; }
+  .secondary { @apply border-stone-300 bg-card text-vault-link; }
+  .secondary[aria-pressed="true"] { @apply border-vault-link bg-vault-link/10; }
+  .vault-form { @apply flex flex-wrap items-end gap-3; }
+  .vault-form label { @apply grid gap-1 text-sm; }
+  .vault-form input { @apply w-36 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm; }
+  .vault-review, .vault-status { @apply border-vault-link/45; }
+  .vault-status a { @apply mr-4 inline-flex text-sm font-semibold text-vault-link underline; }
+  .vault-page [role="alert"] { @apply text-sm font-medium text-red-800; }
+}

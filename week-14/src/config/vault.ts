@@ -25,6 +25,12 @@ export const devnetVault = {
 export const localnet = { rpc: 'http://127.0.0.1:8899', programId: vaultIdl.address } as const;
 export const vaultRules = { depositFeeBps: 100, minimumDepositWholeTokens: 1 } as const;
 
+export function isLocalGenesis(genesis: string): boolean {
+  // The public clusters also use these genesis prefixes as their CAIP-2 identifiers.
+  return !['5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp', '4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z', devnetVault.genesis]
+    .some((prefix) => genesis.startsWith(prefix));
+}
+
 export function explorerTransaction(signature: string, cluster: 'devnet' | 'localnet'): string {
   const url = new URL(`https://explorer.solana.com/tx/${encodeURIComponent(signature)}`);
   url.searchParams.set('cluster', cluster === 'devnet' ? 'devnet' : 'custom');

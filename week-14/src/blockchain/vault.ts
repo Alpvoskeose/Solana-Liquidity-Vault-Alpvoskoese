@@ -16,9 +16,31 @@ export interface VaultState {
   fee_wallet: PublicKey;
   position_active: boolean;
   paused: boolean;
+  position_nft_mint: PublicKey;
+  position_nft_account: PublicKey;
+  personal_position: PublicKey;
+  position_nonce: { toString(): string };
+  position_tick_lower: number;
+  position_tick_upper: number;
+  position_liquidity: { toString(): string };
+  fees_collected_primary: { toString(): string };
+  fees_collected_secondary: { toString(): string };
   total_tokens: { toString(): string };
   secondary_total_tokens: { toString(): string };
   total_shares: { toString(): string };
+}
+
+export interface UserCard {
+  owner: PublicKey;
+  vault: PublicKey;
+  deposited: { toString(): string };
+  shares: { toString(): string };
+  withdrawn_tokens: { toString(): string };
+  burned_shares: { toString(): string };
+}
+
+export function decodeUserCard(data: Buffer): UserCard {
+  return coder.decode<UserCard>('UserCard', data);
 }
 
 export function decodeVaultState(data: Buffer): VaultState {

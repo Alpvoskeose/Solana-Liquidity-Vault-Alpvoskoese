@@ -1,12 +1,14 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { messages, type Locale, type Page } from '../localization/messages';
 import { Card } from '../ui/Card';
 
-const VaultProviders = lazy(async () => ({
-  default: (await import('../wallet/WalletProviders')).WalletProviders,
-}));
+const VaultPage = lazy(() => import('./VaultPage'));
 
 export function Section({ page, locale }: { page: Page; locale: Locale }) {
+  const [visitedVault, setVisitedVault] = useState(page === 'vault');
+  useEffect(() => {
+    if (page === 'vault') setVisitedVault(true);
+  }, [page]);
   const copy = messages[locale];
   const section = copy.pages[page];
   const body = (
@@ -19,5 +21,10 @@ export function Section({ page, locale }: { page: Page; locale: Locale }) {
       </Card>
     </main>
   );
-  return page === 'vault' ? <Suspense fallback={body}><VaultProviders>{body}</VaultProviders></Suspense> : body;
+  return <>
+    {page !== 'vault' && body}
+    {(visitedVault || page === 'vault') && <Suspense fallback={page === 'vault' ? body : null}>
+      <VaultPage locale={locale} active={page === 'vault'} />
+    </Suspense>}
+  </>;
 }

@@ -19,7 +19,7 @@ export const messages: Record<Locale, Messages> = {
       studio: { label: 'AI Studio', title: 'Студия дизайна', description: 'Готовые идеи для переделки джинсовых курток, пиджаков, рубашек и сумок. Концепты подготовлены заранее.' },
       explore: { label: 'Обзор', title: 'Маркетплейс и мастера', description: 'Здесь появятся изделия и каталог мастеров по апсайклингу.' },
       orders: { label: 'Мои заказы', title: 'Мои заказы', description: 'Черновики заказов будут храниться в этом браузере.' },
-      vault: { label: 'Eco Vault', title: 'Eco Vault', description: 'Подключение кошелька, операции с долями и панель администратора появятся на следующем этапе.' },
+      vault: { label: 'Eco Vault', title: 'Eco Vault', description: 'Загрузка данных и кошелька Eco Vault…' },
     },
   },
   en: {
@@ -29,7 +29,7 @@ export const messages: Record<Locale, Messages> = {
       studio: { label: 'AI Studio', title: 'Design studio', description: 'Explore prepared upcycling concepts for denim jackets, blazers, shirts and bags.' },
       explore: { label: 'Explore', title: 'Marketplace and makers', description: 'Upcycled pieces and a maker directory will appear here.' },
       orders: { label: 'My Orders', title: 'My Orders', description: 'Order drafts will be stored in this browser.' },
-      vault: { label: 'Eco Vault', title: 'Eco Vault', description: 'Wallet connection, share operations and the admin panel are planned for the next stage.' },
+      vault: { label: 'Eco Vault', title: 'Eco Vault', description: 'Loading Eco Vault and wallet data…' },
     },
   },
   kk: {
@@ -39,7 +39,7 @@ export const messages: Record<Locale, Messages> = {
       studio: { label: 'AI Studio', title: 'Дизайн студиясы', description: 'Джинсы күрткелерді, пиджактарды, жейделерді және сөмкелерді жаңартуға арналған дайын идеялар.' },
       explore: { label: 'Шолу', title: 'Маркетплейс және шеберлер', description: 'Мұнда жаңартылған бұйымдар мен шеберлер каталогы пайда болады.' },
       orders: { label: 'Тапсырыстарым', title: 'Тапсырыстарым', description: 'Тапсырыс нобайлары осы браузерде сақталады.' },
-      vault: { label: 'Eco Vault', title: 'Eco Vault', description: 'Әмиянды қосу, үлес операциялары мен әкімші панелі келесі кезеңде қолжетімді болады.' },
+      vault: { label: 'Eco Vault', title: 'Eco Vault', description: 'Eco Vault және әмиян деректері жүктелуде…' },
     },
   },
 };

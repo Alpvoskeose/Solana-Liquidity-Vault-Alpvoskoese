@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { PublicKey } from '@solana/web3.js';
 import { canDeposit, canWithdraw, deriveDemoUser, deriveVaultAccounts, isEcoPatron } from '../src/blockchain/vault';
-import { devnetVault, explorerTransaction, vaultIdl } from '../src/config/vault';
+import { devnetVault, explorerTransaction, isLocalGenesis, vaultIdl } from '../src/config/vault';
 import { isLocale, messages, pageFromHash, pages } from '../src/localization/messages';
 import { demoDesignProvider } from '../src/services/design';
 
@@ -27,6 +27,8 @@ test('Vault mode gates preserve paused withdrawals and block both flows with sec
   assert.equal(isEcoPatron(1n), true);
   assert.equal(isEcoPatron(0n), false);
   assert.match(explorerTransaction('signature', 'devnet'), /cluster=devnet/);
+  assert.equal(isLocalGenesis(devnetVault.genesis), false);
+  assert.equal(isLocalGenesis('5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2dMd'), false);
 });
 
 test('all routes have all three translations and demo concepts are labelled', async () => {

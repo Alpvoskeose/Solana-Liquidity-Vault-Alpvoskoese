@@ -1,5 +1,7 @@
 # Appcycling — Week 14.1 Foundation
 
+Актуальный запуск, результаты Devnet upgrade и Core Web3 описаны отдельно. [Week 14.2 Core Web3](CORE_WEB3.md)
+
 ## Локальный запуск
 
 Node.js 24.22.3 и npm 11.19.1 использованы для проверки. Из `week-14` установите зависимости по lockfile с `npm ci`, затем запустите `npm run dev`. `npm test` проверяет контракт адресов, ограничения Vault, словари, маршруты и demo-каталог. `npm run build` проверяет TypeScript и собирает `dist/`. `npm run preview` обслуживает сборку на loopback. По умолчанию выбран Localnet. Для Devnet установите публичный селектор `VITE_APPCYCLING_CLUSTER=devnet`. Для Localnet с новым fixture используйте его фактические mint и pool. Адреса инициализированных Devnet-аккаунтов относятся к Devnet.

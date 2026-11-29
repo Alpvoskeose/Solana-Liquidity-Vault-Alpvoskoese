@@ -1,12 +1,17 @@
+import { createRequire } from 'node:module';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
-import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
+const resolve = createRequire(import.meta.url).resolve;
 export default defineConfig({
   envPrefix: 'VITE_APPCYCLING_',
-  plugins: [react(), tailwindcss(), nodePolyfills({
-    include: ['buffer', 'process'],
-    globals: { Buffer: true, global: true, process: true },
-  })],
+  define: { global: 'globalThis' },
+  resolve: {
+    alias: [
+      { find: /^(node:)?buffer$/, replacement: resolve('buffer/') },
+      { find: /^(node:)?process$/, replacement: resolve('process/browser') },
+    ],
+  },
+  plugins: [react(), tailwindcss()],
 });
