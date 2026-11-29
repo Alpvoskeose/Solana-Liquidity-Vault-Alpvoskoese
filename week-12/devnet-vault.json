@@ -1,0 +1,81 @@
+{
+  "cluster": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "wallet": "8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF",
+  "programId": "DUhqJ2aRVM1LRishh9MpBfBU3aexWitptW2JUL64zUCh",
+  "raydium": {
+    "programId": "DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH",
+    "ammConfig": "CD4aJtX11cqTCAc83nxSPkkh5JW2yjD6uwHeovjqQ1qu",
+    "pool": "889kbXvW5YXzx9qpfwLw3NbhKQMsGMccPhYRRzNCVrH1",
+    "poolVault0": "q8B7jJ7nMqSgYadpj391CSHYqxLZUfXBwaforkUcFEJ",
+    "poolVault1": "Bwrth27u6ZP5o1jZ88WcxW6QDFK6UGbs7pDMvcPvCQcd",
+    "observationState": "BpeiTF6gHJwscV7Fu7aJ68T4gVakSnEk1if5nHtV8Zys",
+    "tickArrayBitmapExtension": "7aHnisaQ1HvZ2jC8y9Dd16iS1ArJoHa2JHdvm1R3qbkv",
+    "tickSpacing": 60
+  },
+  "tokens": {
+    "primary": {
+      "symbol": "W11A",
+      "mint": "6j2Zgf3zVJ4A98qVPpBYZ1s8q8Ea4XrqqcAtbGLt38xq",
+      "decimals": 6,
+      "walletTokenAccount": "7NTpHNciScTY8tvx28yTxBqBxXVWv7GiZJMcthrhGDhS"
+    },
+    "secondary": {
+      "symbol": "W11B",
+      "mint": "F3Qyz9uuMWzwFGXCwCn2DVbY4TubYbNTBgb2yP8QJBpk",
+      "decimals": 6,
+      "walletTokenAccount": "FMx4MbVrzQLU7FeN6FXy3ytS2cF1woMGzbRdFyqsNVsX"
+    }
+  },
+  "accounts": {
+    "vaultState": "CPzv7PpkErdF2kLABAskgJH9myfpKhDGizANgHj24Z3F",
+    "vaultTokenAccount": "soiGXKmtg6cc1wR23kahZGhh1FY3USfmqwCi4pQX9NN",
+    "secondaryVaultTokenAccount": "Co2SQjL2gZ3bRZJ8WRL44ztYSu2QhkZ2jduLEjyhxWAH",
+    "shareMint": "H8NtKKJdVVERzvamn5ZnJbJdK47xaBwcoJgGqFhVPza3",
+    "userCard": "B7LS7Jcdz14BrCSeCMRxV2sNfaGuEqS4YWLnEXEzD33n",
+    "shareTokenAccount": "7x6GBMM3B9ogXMNj6KsoyQVp3UEMNKUfFco8Q8vtUjyw",
+    "feeWallet": "7NTpHNciScTY8tvx28yTxBqBxXVWv7GiZJMcthrhGDhS"
+  },
+  "transactions": {
+    "initializeVault": "57wdziHnZtxgqm3ATqEzkacoKhwvntHweavEABE7UnfSnVC4TyAZRegDGULTpFzhuk3UZfBFvtU1Aq2tXpXZZqHh",
+    "shareTokenAta": "3BoS1iV7D42K2FWefraxf2w8oy4wLAJtGH5Gj1jjwBwDNW5AmsQpbfxxa4muPSAmnHjv9TuUoJzMHNeauVxNb4ow",
+    "userCard": "4WFsfD9JP4JxQS228pMZD2pNs92xfehdcz1KzVmVKkBmww2sMSQL8g4uXGDE3JU9FgB7orYq3aCMxG8dYasuSm3z",
+    "deposit": "62gsGa6d4syVfhMSyUGKxGMMqax6TEoUYun7niXWTPKBt1LTU2mzSEnZn8zNqb1AkFrpaZpDzKRjqkAjxHPMX7Jm",
+    "successfulSwap": "2kSFgYP89tMYDzGTvwmYREiy62TSycr6k4EKLzH13g51Sms4xSwSAk9pBaLyS65ma6a4pHL79DyAWgBG1b7pofwS",
+    "slippageFailureSwap": "2tzTdAxNH6dvKVEvnooMzagiZGZdA8dY7TQTJjZusR9uvvpjoEc5u96C7bPSATGdRj4T6ZXdkWHwwVgxDxvdjokc"
+  },
+  "swap": {
+    "amountIn": "250000",
+    "expectedAmountOut": "249347",
+    "minimumAmountOut": "246853",
+    "actualAmountOut": "249347",
+    "poolPriceBefore": "1",
+    "poolPriceAfter": "0.9997805842820624",
+    "vaultPrimaryBefore": "1980000",
+    "vaultSecondaryBefore": "0",
+    "vaultPrimaryAfter": "1730000",
+    "vaultSecondaryAfter": "249347",
+    "feeLamports": "5000",
+    "innerRaydiumCpi": true,
+    "slippageFailure": {
+      "signature": "2tzTdAxNH6dvKVEvnooMzagiZGZdA8dY7TQTJjZusR9uvvpjoEc5u96C7bPSATGdRj4T6ZXdkWHwwVgxDxvdjokc",
+      "amountIn": "250000",
+      "expectedAmountOut": "249292",
+      "minimumAmountOut": "498584",
+      "error": "{\"InstructionError\":[0,{\"Custom\":6018}]}",
+      "errorCode": 6018,
+      "errorName": "TooLittleOutputReceived",
+      "feeLamports": "5000",
+      "balancesUnchanged": true,
+      "poolPriceBefore": "0.9997805842820624",
+      "poolPriceAfter": "0.9997805842820624",
+      "innerRaydiumCpi": true
+    }
+  },
+  "sol": {
+    "beforeSetup": "0.18552412",
+    "afterSetup": "0.17666492",
+    "afterSuccessfulSwap": "0.17665992",
+    "final": "0.17665492"
+  }
+}

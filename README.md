@@ -6,3 +6,4 @@
 - [Week 09 — депозит и share-токены](./week-09/README.md)
 - [Week 10 — вывод и CPI](./week-10/README.md)
 - [Week 11 — AMM и концентрированная ликвидность (CLMM)](./week-11/README.md)
+- [Week 12 — Swap через Raydium CLMM CPI](./week-12/README.md)

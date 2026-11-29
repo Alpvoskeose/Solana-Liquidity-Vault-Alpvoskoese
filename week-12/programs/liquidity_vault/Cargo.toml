@@ -1,0 +1,25 @@
+[package]
+name = "liquidity_vault"
+version = "0.1.0"
+description = "Week 12 Liquidity Vault with Raydium CLMM CPI swaps"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "liquidity_vault"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = "=0.31.0"
+anchor-spl = { version = "=0.31.0", features = ["memo", "token", "token_2022"] }
+raydium-clmm-cpi = { git = "https://github.com/raydium-io/raydium-cpi", rev = "9a7f52acd4a37d6f54aaaa1d047bbf3523641df3", features = ["devnet"] }
