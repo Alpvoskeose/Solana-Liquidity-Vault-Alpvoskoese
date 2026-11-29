@@ -19,13 +19,14 @@
 2. Сделать депозит 100 токенов: 99 поступает в vault и выпускается 99 shares, 1 уходит в fee wallet.
 3. Вывести 50 shares: получить 50 токенов и увидеть уменьшение vault/supply до 49.
 4. Вывести последние 49 shares: получить оставшиеся 49 токенов, vault и supply становятся нулевыми.
-5. После успешного Devnet withdraw открыть транзакцию в Explorer и показать Inner Instructions `burn` и `transfer`. Пока Devnet deploy не завершён, этот шаг не выполнен.
+5. Открыть [Devnet-транзакцию частичного вывода](https://explorer.solana.com/tx/5jvHqxncSiMGuQWsKpBow1nu52TDCqUxktfGoguDLeQNcxbzfmgeqBoAuP7S5dghXWsmpJP1G9nyoYLqGnxQkxJp?cluster=devnet) и показать Inner Instructions `burn` и `transfer`.
 
 ## Результаты и Devnet
 
 - `cargo test --locked`: **13 passed**.
 - `anchor test`: **11 passed**.
 - `anchor build` и TypeScript type-check завершились успешно.
-- Devnet deploy не завершён: RPC ограничил запросы HTTP 429; Program ID отсутствует в сети.
-- Последний проверенный кошелёк: [Explorer](https://explorer.solana.com/address/8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF?cluster=devnet); остаток `0.05386468 SOL`.
-- Devnet withdraw-транзакции и Inner Instructions ещё не существуют. Не утверждайте обратное при демонстрации; CPI Burn/Transfer подтверждены Localnet integration tests.
+- Devnet [деплой](https://explorer.solana.com/tx/3YWk4y39g9qqvoKAWSTAX9E7LKGd1UZt1uwetB3vy5XWGpMH5WLyExK9hy9u4ovfszFmbjMpZqb7YDuYW266GudG?cluster=devnet) финализирован; программа: [6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh](https://explorer.solana.com/address/6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh?cluster=devnet).
+- [Депозит 100 токенов](https://explorer.solana.com/tx/35h91NVpW7EJ1rAbZdg3S9yahXSStpeW8giM1UGtmssgAfM9Soyyo4rpnLQHDq1ztPcvJk5RtMrrnRgBDeA7sV4?cluster=devnet) выпустил 99 shares и перечислил 1 токен комиссии.
+- [Частичный вывод](https://explorer.solana.com/tx/5jvHqxncSiMGuQWsKpBow1nu52TDCqUxktfGoguDLeQNcxbzfmgeqBoAuP7S5dghXWsmpJP1G9nyoYLqGnxQkxJp?cluster=devnet) сжёг 50 shares, перевёл 50 токенов; Inner Instructions содержат `burn` и `transfer`. [Полный вывод](https://explorer.solana.com/tx/21i36PYeum93QHgPmEd7Y2X68RSP2T76r3ZNvB4rpV6KtXw3ZCxiJaRwzjG463Fw131iacKLa8Z4GyeQsgrZzZ21?cluster=devnet) погасил оставшиеся 49 shares.
+- После сценария vault token balance и share supply равны нулю; у пользователя 99 токенов, у fee wallet 1 токен. Проверенный остаток кошелька: **2.54029044 SOL** ([Explorer](https://explorer.solana.com/address/8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF?cluster=devnet)).

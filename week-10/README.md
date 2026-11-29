@@ -68,23 +68,38 @@ corepack yarn@1.22.22 tsc --noEmit
 
 ## Devnet
 
-Program ID: `6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh`. Ссылка на [адрес в Devnet Explorer](https://explorer.solana.com/address/6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh?cluster=devnet) дана для проверки статуса; программа не задеплоена.
+Week 10 задеплоена в Devnet с Program ID, отдельным от предыдущих недель. Deployment подтверждён как `Finalized`; RPC возвращал HTTP 429, CLI ограничил deploy двумя попытками подписи, а сценарий проверки успешно завершился со встроенными паузами и повторами RPC.
 
-Деплой был начат, но не завершён: публичный Devnet RPC вернул HTTP 429 во время загрузки buffer, а `solana program show` не находит Program ID. Поэтому успешной deployment-транзакции, Devnet Vault, депозита/вывода и настоящих Explorer-ссылок на эти операции пока нет. Inner Instructions Burn/Transfer проверяются скриптом и локальными CPI-тестами; Devnet-транзакции для них пока не создавались.
-
-Последняя проверенная сумма в кошельке: **0.05386468 SOL**. Размер Week 10 SBF — 359,360 bytes, оценка rent-exempt deployment — **1.82619904 SOL**. Для повторного деплоя и тестовых аккаунтов следует иметь около **1.85 SOL**; нужно пополнить примерно на **1.80 SOL**. Faucet повторно не вызывался.
-
-| Ресурс | Адрес |
+| Ресурс | Devnet Explorer |
 |---|---|
-| Test wallet / admin | [8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF](https://explorer.solana.com/address/8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF?cluster=devnet) |
-| Program ID (ещё не создан в сети) | [6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh](https://explorer.solana.com/address/6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh?cluster=devnet) |
+| Wallet / admin | [8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF](https://explorer.solana.com/address/8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF?cluster=devnet) |
+| Program | [6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh](https://explorer.solana.com/address/6rVURfzadvbRYtRddazvyAVcZLuzXcApjdxYnZzTj3Wh?cluster=devnet) |
+| ProgramData | [9SNwD9YQLyi4opqed2aAS4HSsbfVTQ44gz5mqdFDnhTa](https://explorer.solana.com/address/9SNwD9YQLyi4opqed2aAS4HSsbfVTQ44gz5mqdFDnhTa?cluster=devnet) |
+| Token mint | [87D3paK4JVuUFSPpSFKnxUjwYjon7dUj9vvNvDd1uBeJ](https://explorer.solana.com/address/87D3paK4JVuUFSPpSFKnxUjwYjon7dUj9vvNvDd1uBeJ?cluster=devnet) |
+| Vault state | [B8sGeyY6prhQRLV8YKcWaqat72h9zBcTLZUcbgzHeyEn](https://explorer.solana.com/address/B8sGeyY6prhQRLV8YKcWaqat72h9zBcTLZUcbgzHeyEn?cluster=devnet) |
+| Vault token account | [HDbrAnSR4QodD6XZ5Fo8bNzeyyDhyknrjverp1QVCCUG](https://explorer.solana.com/address/HDbrAnSR4QodD6XZ5Fo8bNzeyyDhyknrjverp1QVCCUG?cluster=devnet) |
+| Share mint | [AjxdyrCZRUCn4d8vZVZMH4yHend7rzVEQnUyHfuJyaJ6](https://explorer.solana.com/address/AjxdyrCZRUCn4d8vZVZMH4yHend7rzVEQnUyHfuJyaJ6?cluster=devnet) |
+| Fee wallet | [FjmVYU4qiioKkP3F3F3uSRPwdbWr2wXrzFh8EZEzwCmZ](https://explorer.solana.com/address/FjmVYU4qiioKkP3F3F3uSRPwdbWr2wXrzFh8EZEzwCmZ?cluster=devnet) |
 
-Для создания независимого тестового набора:
+Confirmed Devnet transactions:
+
+| Операция | Подтверждённая транзакция |
+|---|---|
+| Deploy | [3YWk4y39g9qqvoKAWSTAX9E7LKGd1UZt1uwetB3vy5XWGpMH5WLyExK9hy9u4ovfszFmbjMpZqb7YDuYW266GudG](https://explorer.solana.com/tx/3YWk4y39g9qqvoKAWSTAX9E7LKGd1UZt1uwetB3vy5XWGpMH5WLyExK9hy9u4ovfszFmbjMpZqb7YDuYW266GudG?cluster=devnet) |
+| Initialize vault | [2kv5sAakQDMwmq1SbsefGVLXDDmuCGgB8gfzRKYBsXjdaPXXAzD8MKUzu1c5JG25JY7KehwJ1swzgjzJmBgas4Dg](https://explorer.solana.com/tx/2kv5sAakQDMwmq1SbsefGVLXDDmuCGgB8gfzRKYBsXjdaPXXAzD8MKUzu1c5JG25JY7KehwJ1swzgjzJmBgas4Dg?cluster=devnet) |
+| Create user card | [3rhSAQFjtA4ZL5d9u9n5SquiMm3QSB9LBKcahC3jX1tgA6KYL9dwiBtN8rZuUib1MAaa9mfdTNchXHPY6rNSTrCb](https://explorer.solana.com/tx/3rhSAQFjtA4ZL5d9u9n5SquiMm3QSB9LBKcahC3jX1tgA6KYL9dwiBtN8rZuUib1MAaa9mfdTNchXHPY6rNSTrCb?cluster=devnet) |
+| Deposit 100 tokens | [35h91NVpW7EJ1rAbZdg3S9yahXSStpeW8giM1UGtmssgAfM9Soyyo4rpnLQHDq1ztPcvJk5RtMrrnRgBDeA7sV4](https://explorer.solana.com/tx/35h91NVpW7EJ1rAbZdg3S9yahXSStpeW8giM1UGtmssgAfM9Soyyo4rpnLQHDq1ztPcvJk5RtMrrnRgBDeA7sV4?cluster=devnet) |
+| Partial withdraw 50 shares | [5jvHqxncSiMGuQWsKpBow1nu52TDCqUxktfGoguDLeQNcxbzfmgeqBoAuP7S5dghXWsmpJP1G9nyoYLqGnxQkxJp](https://explorer.solana.com/tx/5jvHqxncSiMGuQWsKpBow1nu52TDCqUxktfGoguDLeQNcxbzfmgeqBoAuP7S5dghXWsmpJP1G9nyoYLqGnxQkxJp?cluster=devnet) |
+| Full withdraw remaining 49 shares | [21i36PYeum93QHgPmEd7Y2X68RSP2T76r3ZNvB4rpV6KtXw3ZCxiJaRwzjG463Fw131iacKLa8Z4GyeQsgrZzZ21](https://explorer.solana.com/tx/21i36PYeum93QHgPmEd7Y2X68RSP2T76r3ZNvB4rpV6KtXw3ZCxiJaRwzjG463Fw131iacKLa8Z4GyeQsgrZzZ21?cluster=devnet) |
+
+Сценарий внёс 100 токенов: 1 токен (1%) перечислен в fee wallet, а 99 поступили в vault и были выпущены как 99 shares. Частичный вывод 50 shares вернул 50 токенов; полный вывод оставшихся 49 shares вернул 49. После вывода баланс пользователя — 99 токенов, баланс vault и supply shares — нулевые. Для обоих выводов внутренний учёт совпал с SPL token account и mint supply. В Inner Instructions частичного withdraw подтверждены CPI `burn` и `transfer`.
+
+На момент проверки кошелёк содержит **2.54029044 SOL**. Прерванный предыдущий buffer (359,360 bytes, rent **1.82642764 SOL**) был закрыт с возвратом SOL кошельку; затем сохранённый SBF был загружен под тем же Program ID. Деплой не затрагивал программы предыдущих недель.
+
+Повторить сценарий с новым набором адресов можно так:
 
 ```bash
 cd week-10
-solana config set --url devnet
-anchor deploy --provider.cluster devnet
 ANCHOR_PROVIDER_URL=https://api.devnet.solana.com \
 ANCHOR_WALLET="$HOME/.config/solana/id.json" \
   corepack yarn@1.22.22 withdraw:devnet
@@ -96,4 +111,3 @@ ANCHOR_WALLET="$HOME/.config/solana/id.json" \
 
 - Нет закрытия карточки, Raydium и web UI.
 - При внешнем изменении vault token balance или share mint supply операции отклоняются; синхронизация состояния не реализована.
-- Devnet деплой и withdraw ещё не завершены из-за ограничений RPC и недостаточного остатка после неудачной загрузки программы.
