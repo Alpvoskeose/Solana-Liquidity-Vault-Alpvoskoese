@@ -49,5 +49,5 @@ export function isLocale(value: string | null): value is Locale {
 }
 
 export function pageFromHash(hash: string): Page {
-  return pages.find((page) => hash === `#/${page}`) ?? 'home';
+  return pages.find((page) => hash.split('?')[0] === `#/${page}`) ?? 'home';
 }

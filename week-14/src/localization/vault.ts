@@ -40,7 +40,7 @@ const text = {
   patronTitle: ['Eco-Patron', 'Eco-Patron', 'Eco-Patron'],
   patronYes: ['Статус активен', 'Status active', 'Мәртебе белсенді'],
   patronNo: ['Долей пока нет', 'No shares held', 'Үлестер әлі жоқ'],
-  patronHint: ['Демонстрационный статус Devnet по балансу долей. Финансовых привилегий нет.', 'Devnet demo status based on shares held. It carries no financial privileges.', 'Үлес балансына негізделген Devnet сынақ мәртебесі. Қаржылық артықшылық бермейді.'],
+  patronHint: ['Демонстрационный статус Devnet по балансу долей. В будущем он может отмечать участие в сообществе. Финансовых привилегий нет.', 'Devnet demo status based on shares held. It may recognize community participation in the future. It carries no financial privileges.', 'Үлес балансына негізделген Devnet сынақ мәртебесі. Болашақта қауымдастыққа қатысуды белгілеуі мүмкін. Қаржылық артықшылық бермейді.'],
   overview: ['Обзор', 'Overview', 'Шолу'],
   admin: ['Администрирование', 'Admin', 'Әкімшілік'],
   pool: ['Пул Raydium', 'Raydium pool', 'Raydium пулы'],

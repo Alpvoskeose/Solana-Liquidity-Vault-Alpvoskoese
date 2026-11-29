@@ -39,7 +39,7 @@ test('all routes have all three translations and demo concepts are labelled', as
     for (const locale of Object.values(messages)) assert.ok(locale.pages[page].description);
   }
   assert.equal(pageFromHash('#/unknown'), 'home');
-  const designs = await demoDesignProvider.list({ garment: 'denim-jacket', style: 'workwear' });
+  const designs = await demoDesignProvider.list({ garment: 'jacket', style: 'streetwear' });
   assert.equal(designs.length, 1);
   assert.equal(designs[0]?.source, 'demo');
 });

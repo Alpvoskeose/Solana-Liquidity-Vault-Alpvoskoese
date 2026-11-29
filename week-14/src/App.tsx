@@ -9,7 +9,9 @@ function subscribe(notify: () => void) {
 }
 
 export function App() {
-  const page = useSyncExternalStore(subscribe, () => pageFromHash(window.location.hash));
+  const hash = useSyncExternalStore(subscribe, () => window.location.hash);
+  const page = pageFromHash(hash);
+  const query = hash.split('?')[1] ?? '';
   const [locale, setLocale] = useState(() => {
     try {
       const value = localStorage.getItem(localeKey);
@@ -21,6 +23,7 @@ export function App() {
     document.documentElement.lang = locale;
     try { localStorage.setItem(localeKey, locale); } catch { /* Keep the current session usable. */ }
   }, [locale]);
+  useEffect(() => { window.scrollTo(0, 0); }, [page]);
   const copy = messages[locale];
 
   return (
@@ -30,7 +33,7 @@ export function App() {
         document.getElementById('main')?.focus();
       }}>{copy.skip}</a>
       <header>
-        <a href="#/home" className="wordmark">Appcycling</a>
+        <a href="#/home" className="wordmark">appcycling<span>.</span></a>
         <select aria-label={copy.language} value={locale} onChange={({ target }) => {
           if (isLocale(target.value)) setLocale(target.value);
         }}>
@@ -44,7 +47,7 @@ export function App() {
           ))}
         </nav>
       </header>
-      <Section page={page} locale={locale} />
+      <Section page={page} locale={locale} query={query} />
     </div>
   );
 }

@@ -1,13 +1,17 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { messages, type Locale, type Page } from '../localization/messages';
+import { Explore, Home, Orders } from './ProductPages';
+import { Studio } from './Studio';
 import { Card } from '../ui/Card';
 
 const VaultPage = lazy(() => import('./VaultPage'));
 
-export function Section({ page, locale }: { page: Page; locale: Locale }) {
+export function Section({ page, locale, query }: { page: Page; locale: Locale; query: string }) {
   const [visitedVault, setVisitedVault] = useState(page === 'vault');
+  const [visitedStudio, setVisitedStudio] = useState(page === 'studio');
   useEffect(() => {
     if (page === 'vault') setVisitedVault(true);
+    if (page === 'studio') setVisitedStudio(true);
   }, [page]);
   const copy = messages[locale];
   const section = copy.pages[page];
@@ -22,7 +26,10 @@ export function Section({ page, locale }: { page: Page; locale: Locale }) {
     </main>
   );
   return <>
-    {page !== 'vault' && body}
+    {page === 'home' && <Home locale={locale} />}
+    {page === 'explore' && <Explore locale={locale} query={query} />}
+    {page === 'orders' && <Orders locale={locale} query={query} />}
+    {(visitedStudio || page === 'studio') && <Studio active={page === 'studio'} locale={locale} query={query} />}
     {(visitedVault || page === 'vault') && <Suspense fallback={page === 'vault' ? body : null}>
       <VaultPage locale={locale} active={page === 'vault'} />
     </Suspense>}
