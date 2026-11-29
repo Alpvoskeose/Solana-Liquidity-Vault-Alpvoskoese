@@ -1,27 +1,27 @@
 # Security review — Weeks 08–13
 
-Дата: 2026-11-29. Проверены Anchor/Rust программы, account constraints, signer seeds, swap slippage guards, share accounting, Devnet ProgramData и опубликованные операции.
+Исходная проверка от 2026-11-29 охватывает Anchor/Rust программы, account constraints, signer seeds, swap slippage guards, share accounting, Devnet ProgramData и опубликованные операции. Статусы Week 13 обновлены 2026-11-30.
 
 ## Итог
 
 Подтверждённых эксплуатируемых Critical/High уязвимостей не выявлено. Независимый review отметил, что `withdraw` не блокируется флагом `paused`; это false positive: pause намеренно останавливает новые депозиты, но сохраняет пользователям возможность выхода. Исторический аудит и подтверждения Devnet приведены в [TECHNICAL_AUDIT.md](./TECHNICAL_AUDIT.md).
 
-Ниже — подтверждённые риски и пробелы, важные перед использованием в продукте. Они не означают, что в проверенном Devnet-сценарии произошла потеря средств.
+| # | Severity | Подтверждённое замечание | Статус от 2026-11-30 |
+|---|----------|------------------------|----------------------|
+| 1 | 🟡 MEDIUM | У исходного Week 13 отсутствовал повторяемый Localnet-набор Raydium CPI и lifecycle. | Покрыто пятью тестами с исполняемым Raydium, включая slippage rollback и комиссии. Week 12 сохранён в историческом состоянии. [CPI-тесты](week-13/tests/raydium_cpi.ts) |
+| 2 | 🟡 MEDIUM | Частично выполненный rebalance не имел надёжной записи подписи и мог повторить swap при перезапуске. | Запись идёт до отправки. Возобновление сверяет finalized-статус, SPL-балансы до и после транзакции, supply, nonce и NFT. При неизвестном исходе истёкшей подписи или расхождении операция останавливается. [Журнал](week-13/scripts/rebalance-journal.ts) |
+| 3 | 🟡 MEDIUM | Прямой SPL transfer primary ломал следующий deposit проверкой accounting. Частичный внешний burn уменьшает supply вне инструкций Vault. | Одноактивные deposit/withdraw проверяют допустимое направление расхождения и считают доли по фактическим значениям. Исправление прошло Localnet Crash Test. На Devnet работает исходный бинарник. [Программа Week 13](week-13/programs/liquidity_vault/src/lib.rs) |
+| 4 | 🟡 MEDIUM | Один admin wallet управляет upgrades для всех пяти программ. | Риск сохраняется. Потеря или компрометация ключа затронет процедуру обновления. |
+| 5 | ⚪ LOW | IDL требовал локальной генерации для клиентских сборок. | IDL Week 13 v0.1.0 зафиксирован. Тест проверяет полное совпадение со сборкой Anchor и настроенным Program ID. [IDL](week-13/idl/liquidity_vault.json) |
 
-| # | Severity | File | Lines | Vulnerability | Confidence |
-|---|----------|------|-------|---------------|------------|
-| 1 | 🟡 MEDIUM | [week-12/tests/liquidity_vault.ts](./week-12/tests/liquidity_vault.ts), [week-13/tests/liquidity_vault.ts](./week-13/tests/liquidity_vault.ts) | 15 (suite entry) | Localnet regression tests cover Vault accounting and guards, but do not execute Raydium CLMM CPI or the complete position lifecycle; historical Devnet transactions are not a repeatable local regression test. | 9/10 |
-| 2 | 🟡 MEDIUM | [week-13/scripts/rebalance.ts](./week-13/scripts/rebalance.ts) | 19–29 | Rebalance is a sequence of separate close/swap/open transactions without a durable operation journal or automatic reconciliation. An interruption requires reading on-chain state before resuming; blindly retrying can be unsafe. | 9/10 |
-| 3 | 🟡 MEDIUM | Devnet ProgramData for Vault programs Weeks 08–10, 12–13 | — | A single admin wallet is the upgrade authority for all five programs. Compromise of that key would permit unauthorized program upgrades; use a multisig and controlled upgrade process before handling user funds. | 10/10 |
-| 4 | ⚪ LOW | Generated Anchor IDL under `target/idl` (not tracked) | — | IDL is not versioned as a client/program compatibility artifact, so backend clients could build against a stale or incompatible interface. | 10/10 |
+## Проверки дополнения
 
-## Проверки
+- Прошли 13 Rust-тестов, 13 Localnet-тестов Vault/SPL, 5 Localnet-тестов с настоящим Raydium, 7 mock-тестов и проверка IDL. Mock-сценарии подменяют RPC. Сценарий прерывания после каждой из трёх finalized-транзакций также выполнен на Localnet с настоящим Raydium.
+- Crash Test проверил сохранение средств трёх пользователей, округление цены доли, fee wallet, частичный внешний burn, повторный вывод, недостаточные остатки и недопустимые суммы. Реальные CPI-тесты подтвердили откат ошибочных swap и close и неизменность share supply в течение lifecycle.
+- На Devnet выполнено ограниченное по частоте read-only чтение пула, программ и текущего состояния Vault. Снимок и SHA-256 приведены в техническом аудите. [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md)
 
-- Проверены администраторские ограничения, PDA derivation/signing, внешние program/account constraints, арифметические guards и slippage rollback в актуальных реализациях.
-- Devnet Program IDs, ProgramData и upgrade authority сверены с конфигурациями; Raydium CPI traces, NFT ownership и token/share balances подтверждены историческими finalized транзакциями.
-- Slippage rejection Week 12 finalized с ожидаемым `Custom 6018` и без token balance deltas.
-- Tracked Git paths и содержимое проверены на очевидные приватные keypair files, PEM keys и сериализованные secret-key literals; совпадений не найдено.
+## Остаточные ограничения
 
-## Рекомендации
+Rebalance состоит из отдельных транзакций. Локальная блокировка покрывает команды Yarn в одном checkout. Проверки finalized-состояния выявляют наблюдаемые расхождения. Для неизвестного исхода истёкшей подписи и операций из старого CLI без записанной подписи нужна ручная сверка.
 
-До подключения пользовательских средств: добавить воспроизводимые CPI/position lifecycle tests, durable rebalance journal и reconcile flow, multisig для upgrade authority, а также версионируемый IDL с compatibility tests. Проверенный учебный проект не является production-ready кастодиальным backend.
+Учебная модель сохраняет одного администратора. Общий двухактивный NAV и автоматическая обработка остатков при нулевом share supply отсутствуют. Интерфейс подготовлен для учебного Week 14. Для пользовательских средств остаются ограничения custody и операционного процесса.

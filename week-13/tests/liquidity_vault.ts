@@ -1,6 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import {
+  burn as burnTokens,
   createAccount,
   createMint,
   getAccount,
@@ -148,7 +149,7 @@ describe("liquidity_vault week 13", () => {
       .rpc();
   }
 
-  before(async () => {
+  async function prepareVault() {
     tokenMint = await createMint(
       provider.connection,
       admin,
@@ -185,9 +186,9 @@ describe("liquidity_vault week 13", () => {
       tokenMint,
       admin.publicKey,
     );
-  });
+  }
 
-  it("initializes vault and fee wallet with zero balances", async () => {
+  async function initializeVault() {
     await program.methods
       .initializeVault()
       .accountsPartial({
@@ -205,7 +206,17 @@ describe("liquidity_vault week 13", () => {
         rent: anchor.web3.SYSVAR_RENT_PUBKEY,
       })
       .rpc();
+  }
 
+  before(async () => {
+    assert.include(["127.0.0.1", "localhost"], new URL(provider.connection.rpcEndpoint).hostname,
+      "the accounting suite requires an isolated Localnet");
+    assert.notEqual(await provider.connection.getGenesisHash(), "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
+    await prepareVault();
+  });
+
+  it("initializes vault and fee wallet with zero balances", async () => {
+    await initializeVault();
     const vault = await program.account.vaultState.fetch(vaultState);
     assert.equal(vault.admin.toBase58(), admin.publicKey.toBase58());
     assert.equal(vault.tokenMint.toBase58(), tokenMint.toBase58());
@@ -610,4 +621,117 @@ describe("liquidity_vault week 13", () => {
       BigInt(ONE),
     );
   });
+  it("Crash Test: preserves three users' funds through rounding, retries and final redemption", async () => {
+    await prepareVault();
+    await initializeVault();
+    const users = await Promise.all(Array.from({ length: 3 }, async () => {
+      const signer = Keypair.generate();
+      await fundUser(signer);
+      const setup = await createUser(signer, 10);
+      return { signer, ...setup, tokens: 10_000_000n, shares: 0n, deposited: 0n,
+        issued: 0n, redeemed: 0n, burned: 0n };
+    }));
+    let tokens = 0n;
+    let shares = 0n;
+    let fees = 0n;
+    let roundedDeposit = false;
+    let roundedWithdraw = false;
+
+    async function verify() {
+      const state = await program.account.vaultState.fetch(vaultState);
+      assert.equal(state.totalTokens.toString(), tokens.toString());
+      assert.equal(state.totalShares.toString(), shares.toString());
+      assert.equal((await getAccount(provider.connection, vaultTokenAccount)).amount, tokens);
+      assert.equal((await getMint(provider.connection, shareMint)).supply, shares);
+      assert.equal((await getAccount(provider.connection, feeWallet)).amount, fees);
+      assert.equal((await getAccount(provider.connection, secondaryVaultTokenAccount)).amount, 0n);
+      let userFunds = 0n;
+      let userShares = 0n;
+      for (const user of users) {
+        const [card, source, share] = await Promise.all([
+          program.account.userCard.fetch(user.card),
+          getAccount(provider.connection, user.tokenAccount),
+          getAccount(provider.connection, user.shareAccount),
+        ]);
+        assert.equal(source.amount, user.tokens);
+        assert.equal(share.amount, user.shares);
+        assert.equal(card.deposited.toString(), user.deposited.toString());
+        assert.equal(card.shares.toString(), user.issued.toString());
+        assert.equal(card.withdrawnTokens.toString(), user.redeemed.toString());
+        assert.equal(card.burnedShares.toString(), user.burned.toString());
+        userFunds += source.amount;
+        userShares += share.amount;
+      }
+      assert.equal(userFunds + fees + tokens, 30_000_000n);
+      assert.equal(userShares, shares);
+    }
+
+    async function add(user: typeof users[number], gross: bigint) {
+      const fee = gross / 100n;
+      const net = gross - fee;
+      const issued = shares === 0n ? net : net * shares / tokens;
+      if (shares !== 0n) roundedDeposit ||= net * shares % tokens !== 0n;
+      await deposit(user.signer, user.card, user.tokenAccount, user.shareAccount, Number(gross));
+      user.tokens -= gross;
+      user.shares += issued;
+      user.deposited += net;
+      user.issued += issued;
+      tokens += net;
+      shares += issued;
+      fees += fee;
+      await verify();
+    }
+
+    async function redeem(user: typeof users[number], quantity: bigint) {
+      const redeemed = quantity * tokens / shares;
+      roundedWithdraw ||= quantity * tokens % shares !== 0n;
+      await withdraw(user.signer, user.card, user.shareAccount, user.tokenAccount, Number(quantity));
+      user.tokens += redeemed;
+      user.shares -= quantity;
+      user.redeemed += redeemed;
+      user.burned += quantity;
+      tokens -= redeemed;
+      shares -= quantity;
+      await verify();
+    }
+
+    const [alice, bob, carol] = users;
+    await add(alice, 2_001_111n);
+    await add(bob, 3_002_222n);
+    const donation = 123_457n;
+    await transferTokens(provider.connection, admin, alice.tokenAccount, vaultTokenAccount, alice.signer, donation);
+    alice.tokens -= donation;
+    tokens += donation;
+    await add(alice, 1_234_567n);
+
+    // The SPL holder can burn shares independently of the Vault program; card counters track Vault redemptions.
+    const voluntaryBurn = 101n;
+    await burnTokens(provider.connection, admin, bob.shareAccount, shareMint, bob.signer, voluntaryBurn);
+    bob.shares -= voluntaryBurn;
+    shares -= voluntaryBurn;
+    await redeem(bob, 111_113n);
+    await add(carol, 1_000_003n);
+    await redeem(alice, 250_003n);
+    await add(carol, 1_000_003n);
+    assert.isTrue(roundedDeposit);
+    assert.isTrue(roundedWithdraw);
+
+    for (const amount of [0, ONE - 1, Number(alice.tokens + 1n)]) {
+      await expectFailure(() => deposit(alice.signer, alice.card, alice.tokenAccount, alice.shareAccount, amount));
+      await verify();
+    }
+    for (const amount of [0, Number(bob.shares + 1n)]) {
+      await expectFailure(() => withdraw(bob.signer, bob.card, bob.shareAccount, bob.tokenAccount, amount));
+      await verify();
+    }
+
+    for (const user of users) await redeem(user, user.shares);
+    assert.equal(tokens, 0n, "last redemption returns all remaining primary dust");
+    assert.equal(shares, 0n);
+    await expectFailure(() => withdraw(bob.signer, bob.card, bob.shareAccount, bob.tokenAccount, 111_113));
+    await verify();
+    await add(bob, 1_000_003n);
+    await redeem(bob, bob.shares);
+  });
+
 });

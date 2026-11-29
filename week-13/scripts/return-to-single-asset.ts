@@ -6,12 +6,9 @@ import { executeVaultSwap } from "./swap-devnet";
 
 async function main(): Promise<void> {
   const ctx = await openDevnetContext();
-  const { config, connection, program } = ctx;
+  const { config, connection } = ctx;
   if (!config.accounts) throw new Error("Run `yarn setup:devnet` before returning to one asset.");
-
-  const stateAddress = new PublicKey(config.accounts.vaultState);
-  const state = await program.account.vaultState.fetch(stateAddress);
-  if (state.positionActive) await closePosition(ctx);
+  await closePosition(ctx);
 
   const secondary = await getAccount(
     connection,

@@ -2,7 +2,7 @@ import * as anchor from "@coral-xyz/anchor";
 import { getAccount } from "@solana/spl-token";
 import { getMint, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { METADATA_PROGRAM_ID } from "@raydium-io/raydium-sdk-v2";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, Transaction } from "@solana/web3.js";
 import {
   DEFAULT_POSITION_AMOUNT,
   calculatePositionPlan,
@@ -10,6 +10,7 @@ import {
   getValidatedPool,
   PersonalPositionLayout,
   PositionPlan,
+  PositionAccountSet,
 } from "./position-common";
 import {
   MINT_SIZE,
@@ -36,14 +37,8 @@ export async function openPosition(
   const state = await program.account.vaultState.fetch(vaultStateAddress);
 
   if (state.positionActive) {
-    if (!config.position) {
-      throw new Error("Vault reports an active position but its public position record is missing.");
-    }
-    console.log(`Position already active; skipped: ${config.position.personalPosition}`);
+    console.log(`Position already active; skipped: ${state.personalPosition.toBase58()}`);
     return;
-  }
-  if (config.position) {
-    throw new Error("A stale position record exists while the on-chain Vault has no active position.");
   }
   if (state.paused) throw new Error("Vault is paused.");
   if (
@@ -133,42 +128,8 @@ export async function openPosition(
     positionNftMint: accounts.positionNftMint.toBase58(),
   }, null, 2));
 
-  const signature = await program.methods
-    .openPosition(
-      plan.tickLower,
-      plan.tickUpper,
-      plan.liquidity,
-      plan.amount0Max,
-      plan.amount1Max,
-    )
-    .accountsPartial({
-      vaultState: accounts.vaultState,
-      vaultTokenAccount: accounts.vaultTokenAccount,
-      secondaryVaultTokenAccount: accounts.secondaryVaultTokenAccount,
-      shareMint: accounts.shareMint,
-      tokenMint: accounts.tokenMint,
-      secondaryTokenMint: accounts.secondaryTokenMint,
-      raydiumProgram: accounts.raydiumProgram,
-      poolState: accounts.poolState,
-      ammConfig: accounts.ammConfig,
-      poolVault0: accounts.poolVault0,
-      poolVault1: accounts.poolVault1,
-      positionNftMint: accounts.positionNftMint,
-      positionNftAccount: accounts.positionNftAccount,
-      metadataAccount: accounts.metadataAccount,
-      protocolPosition: accounts.protocolPosition,
-      tickArrayLower: accounts.tickArrayLower,
-      tickArrayUpper: accounts.tickArrayUpper,
-      personalPosition: accounts.personalPosition,
-      admin: owner.publicKey,
-      rent: anchor.web3.SYSVAR_RENT_PUBKEY,
-      systemProgram: accounts.systemProgram,
-      tokenProgram: accounts.tokenProgram,
-      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
-      metadataProgram: METADATA_PROGRAM_ID,
-      tokenProgram2022: accounts.tokenProgram2022,
-    })
-    .rpc();
+  const instruction = await buildOpenPositionInstruction(ctx, accounts, plan);
+  const signature = await ctx.provider.sendAndConfirm(new Transaction().add(instruction));
 
   const [updated, positionInfo, nft] = await Promise.all([
     program.account.vaultState.fetch(vaultStateAddress),
@@ -235,6 +196,49 @@ export async function openPosition(
     secondaryBalanceAfter: (await getAccount(connection, accounts.secondaryVaultTokenAccount)).amount.toString(),
     ownerLamportsAfter: await connection.getBalance(owner.publicKey, "confirmed"),
   }, null, 2));
+}
+
+export function buildOpenPositionInstruction(
+  ctx: Pick<DevnetContext, "program">,
+  accounts: PositionAccountSet,
+  plan: Pick<PositionPlan, "tickLower" | "tickUpper" | "liquidity" | "amount0Max" | "amount1Max">,
+) {
+  return ctx.program.methods
+    .openPosition(
+      plan.tickLower,
+      plan.tickUpper,
+      plan.liquidity,
+      plan.amount0Max,
+      plan.amount1Max,
+    )
+    .accountsPartial({
+      vaultState: accounts.vaultState,
+      vaultTokenAccount: accounts.vaultTokenAccount,
+      secondaryVaultTokenAccount: accounts.secondaryVaultTokenAccount,
+      shareMint: accounts.shareMint,
+      tokenMint: accounts.tokenMint,
+      secondaryTokenMint: accounts.secondaryTokenMint,
+      raydiumProgram: accounts.raydiumProgram,
+      poolState: accounts.poolState,
+      ammConfig: accounts.ammConfig,
+      poolVault0: accounts.poolVault0,
+      poolVault1: accounts.poolVault1,
+      positionNftMint: accounts.positionNftMint,
+      positionNftAccount: accounts.positionNftAccount,
+      metadataAccount: accounts.metadataAccount,
+      protocolPosition: accounts.protocolPosition,
+      tickArrayLower: accounts.tickArrayLower,
+      tickArrayUpper: accounts.tickArrayUpper,
+      personalPosition: accounts.personalPosition,
+      admin: accounts.admin,
+      rent: anchor.web3.SYSVAR_RENT_PUBKEY,
+      systemProgram: accounts.systemProgram,
+      tokenProgram: accounts.tokenProgram,
+      associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+      metadataProgram: METADATA_PROGRAM_ID,
+      tokenProgram2022: accounts.tokenProgram2022,
+    })
+    .instruction();
 }
 
 if (require.main === module) {

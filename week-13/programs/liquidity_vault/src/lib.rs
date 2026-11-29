@@ -90,14 +90,8 @@ pub mod liquidity_vault {
         require!(amount >= one_token, VaultError::DepositTooSmall);
 
         let actual_tokens = ctx.accounts.vault_token_account.amount;
-        require!(
-            actual_tokens == vault.total_tokens,
-            VaultError::InvalidVaultState
-        );
-        require!(
-            ctx.accounts.share_mint.supply == vault.total_shares,
-            VaultError::InvalidVaultState
-        );
+        let actual_shares = ctx.accounts.share_mint.supply;
+        validate_idle_accounting(vault, actual_tokens, actual_shares)?;
         let fee = (amount as u128)
             .checked_mul(100)
             .and_then(|value| value.checked_div(10_000))
@@ -107,7 +101,7 @@ pub mod liquidity_vault {
         let net_amount = amount.checked_sub(fee).ok_or(VaultError::MathOverflow)?;
         require!(net_amount > 0, VaultError::DepositTooSmall);
 
-        let shares = calculate_deposit_shares(net_amount, vault.total_tokens, vault.total_shares)?;
+        let shares = calculate_deposit_shares(net_amount, actual_tokens, actual_shares)?;
         require!(shares > 0, VaultError::SharesTooSmall);
 
         let token_mint_key = ctx.accounts.token_mint.key();
@@ -151,12 +145,10 @@ pub mod liquidity_vault {
         mint_to(mint_cpi, shares)?;
 
         let vault = &mut ctx.accounts.vault_state;
-        vault.total_tokens = vault
-            .total_tokens
+        vault.total_tokens = actual_tokens
             .checked_add(net_amount)
             .ok_or(VaultError::MathOverflow)?;
-        vault.total_shares = vault
-            .total_shares
+        vault.total_shares = actual_shares
             .checked_add(shares)
             .ok_or(VaultError::MathOverflow)?;
 
@@ -191,19 +183,16 @@ pub mod liquidity_vault {
             vault.total_tokens > 0 && vault.total_shares > 0,
             VaultError::VaultEmpty
         );
-        require!(
-            ctx.accounts.vault_token_account.amount == vault.total_tokens
-                && ctx.accounts.share_mint.supply == vault.total_shares,
-            VaultError::InvalidVaultState
-        );
+        let actual_tokens = ctx.accounts.vault_token_account.amount;
+        let actual_shares = ctx.accounts.share_mint.supply;
+        validate_idle_accounting(vault, actual_tokens, actual_shares)?;
         require!(
             shares_to_burn <= ctx.accounts.user_share_account.amount
-                && shares_to_burn <= vault.total_shares,
+                && shares_to_burn <= actual_shares,
             VaultError::InsufficientShares
         );
 
-        let tokens_out =
-            calculate_withdraw_tokens(shares_to_burn, vault.total_tokens, vault.total_shares)?;
+        let tokens_out = calculate_withdraw_tokens(shares_to_burn, actual_tokens, actual_shares)?;
 
         let burn_cpi = CpiContext::new(
             ctx.accounts.token_program.to_account_info(),
@@ -233,12 +222,10 @@ pub mod liquidity_vault {
         transfer(transfer_cpi, tokens_out)?;
 
         let vault = &mut ctx.accounts.vault_state;
-        vault.total_tokens = vault
-            .total_tokens
+        vault.total_tokens = actual_tokens
             .checked_sub(tokens_out)
             .ok_or(VaultError::InvalidVaultState)?;
-        vault.total_shares = vault
-            .total_shares
+        vault.total_shares = actual_shares
             .checked_sub(shares_to_burn)
             .ok_or(VaultError::InvalidVaultState)?;
 
@@ -467,7 +454,8 @@ pub mod liquidity_vault {
             )
         };
         require!(
-            tick_lower < tick_upper
+            tick_spacing != 0
+                && tick_lower < tick_upper
                 && tick_lower >= -443_636
                 && tick_upper <= 443_636
                 && tick_lower % tick_spacing as i32 == 0
@@ -830,6 +818,17 @@ pub mod liquidity_vault {
         vault.position_active = false;
         Ok(())
     }
+}
+
+fn validate_idle_accounting(vault: &VaultState, tokens: u64, shares: u64) -> Result<()> {
+    // SPL transfers into the Vault and burns by share holders can bypass Vault instructions.
+    // Existing holders absorb primary donations and partial burns through the live share price.
+    require!(
+        tokens >= vault.total_tokens && shares <= vault.total_shares,
+        VaultError::InvalidVaultState
+    );
+    require!(shares > 0 || tokens == 0, VaultError::InvalidVaultState);
+    Ok(())
 }
 
 fn calculate_deposit_shares(net_amount: u64, total_tokens: u64, total_shares: u64) -> Result<u64> {

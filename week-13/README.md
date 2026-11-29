@@ -57,21 +57,40 @@ Pool vaults, AMM config, observation state, tick-array bitmap extension, token a
 
 ## Запуск
 
-Из каталога `week-13`:
+Из каталога `week-13` с установленными зависимостями.
 
 ```bash
-yarn install --frozen-lockfile
 yarn build
 yarn typecheck
 cargo test --manifest-path programs/liquidity_vault/Cargo.toml
-anchor test --provider.cluster localnet
+yarn test
+yarn test:mock
+yarn test:raydium
+```
 
+`yarn test` запускает Vault и SPL-тесты на Localnet, а также mock-тесты журнала и проверку IDL. `yarn test:raydium` читает публичный снимок пула и бинарники Raydium/Metaplex из Devnet, затем запускает отдельный validator на loopback и отправляет все тестовые транзакции туда. Адрес источника можно передать через `SOLANA_RPC_URL`, порты Localnet — через `RAYDIUM_RPC_PORT` и `RAYDIUM_FAUCET_PORT`. Клиентский [IDL Week 13 v0.1.0](idl/liquidity_vault.json) сверяется с результатом `anchor build`.
+
+### Восстановление ребалансировки
+
+```bash
+yarn position:rebalance primary-to-secondary 0.25 0.2
+yarn position:rebalance --resume
+```
+
+Аргументы новой операции задают направление, сумму swap и базовую сумму новой позиции в пользовательских единицах соответствующих токенов. Для следующей операции после завершения или отмены используйте `--new` перед направлением.
+
+Скрипт сохраняет подписанную транзакцию и checkpoint в `.devnet-tmp/rebalance.json` до отправки. При возобновлении он сверяет finalized-статус подписи, SPL-балансы, share supply, nonce позиции и её NFT. Повторная отправка возможна с той же подписью, пока blockhash действителен и состояние совпадает. Если исход истёкшей подписи неизвестен либо данные расходятся, сохраните журнал для ручной сверки. Транзакция с finalized-ошибкой допускает новую котировку при следующем `--resume` после проверки отката.
+
+`--abort` завершает локальную операцию без новых транзакций, когда нет ожидающей подписи. Уже выполненные шаги сохраняются в сети. `yarn return:single-asset` позволяет вернуть средства к одному активу после сверки состояния и завершения журнала. Команды записи через Yarn используют `flock` в одном checkout. Операции под тем же администратором из другого checkout следует выполнять последовательно.
+
+### Остальные команды Devnet
+
+```bash
 yarn setup:devnet
 yarn swap:devnet primary-to-secondary 0.25
 yarn position:open 0.2
 yarn position:external-trades
 yarn position:collect-fees
-yarn position:rebalance secondary-to-primary 0.02
 yarn return:single-asset
 yarn accounting:resume
 yarn verify:devnet
@@ -81,7 +100,7 @@ yarn verify:devnet
 
 ## Проверки и ограничения
 
-- `anchor build`, `yarn typecheck`, 13 Rust unit-тестов и 12 Localnet integration-тестов прошли до Devnet-сценария. После исправления PDA nonce и безопасных entrypoint guards TypeScript typecheck также прошёл.
+- Результаты повторных прогонов и статус развернутого бинарника описаны в [техническом аудите](../TECHNICAL_AUDIT.md).
 - На Devnet подтверждены открытие, прямые swaps отдельного кошелька, комиссии, закрытие, обратные swaps, повторное открытие/закрытие и восстановление deposit/withdraw. В транзакциях Vault присутствует Raydium CPI; прямые сделки trader wallet адресованы CLMM напрямую.
-- Публичный Devnet RPC периодически отвечал `429`. `verify:devnet` теперь ограничивает RPC-вызовы интервалом 1 секунда; повторная read-only проверка прошла и подтвердила состояние Vault, историю транзакций и CPI. RPC rate limit не трактуется как ошибка транзакции или программы.
+- Devnet-скрипты используют общий интервал 1 секунда между RPC-запросами. Ошибку `429` обрабатывает транспорт Solana, а возобновление повторно проверяет статус подписи.
 - Shares не оценивают активы внутри CLMM и не пересчитываются по рыночной стоимости. Поэтому доли можно безопасно вносить/погашать только когда позиция закрыта и вторичное хранилище пусто.

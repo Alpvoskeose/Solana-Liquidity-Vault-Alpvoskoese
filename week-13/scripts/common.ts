@@ -21,8 +21,10 @@ import {
   PublicKey,
 } from "@solana/web3.js";
 import { LiquidityVault } from "../target/types/liquidity_vault";
+import idl from "../idl/liquidity_vault.json";
 
 export const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+export const DEVNET_RPC_INTERVAL_MS = 1_000;
 export const TOKEN_2022_PROGRAM_ID = new PublicKey(
   "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
 );
@@ -207,8 +209,10 @@ export function tokenAmountRaw(amount: string, decimals: number): bigint {
   if (fraction.length > decimals) {
     throw new Error(`Amount ${amount} has more than ${decimals} decimal places.`);
   }
-  return BigInt(whole) * 10n ** BigInt(decimals)
+  const raw = BigInt(whole) * 10n ** BigInt(decimals)
     + BigInt((fraction + "0".repeat(decimals)).slice(0, decimals) || "0");
+  if (raw > (1n << 64n) - 1n) throw new Error("Token amount exceeds u64.");
+  return raw;
 }
 
 export function tokenAmountString(amount: bigint, decimals: number): string {
@@ -218,19 +222,12 @@ export function tokenAmountString(amount: bigint, decimals: number): string {
   return fraction ? `${whole}.${fraction}` : whole.toString();
 }
 
-export async function connectDevnet(
-  config: Week13Config,
+export function devnetConnection(
+  rpcUrl: string,
   requestIntervalMs = 0,
-): Promise<{
-  connection: Connection;
-  owner: Keypair;
-}> {
-  if (config.cluster !== "devnet") {
-    throw new Error("Refusing to run outside Solana Devnet.");
-  }
-  const rpcUrl = process.env.SOLANA_RPC_URL ?? config.rpcUrl;
+): Connection {
   let nextRequestAt = 0;
-  const connection = new Connection(rpcUrl, {
+  return new Connection(rpcUrl, {
     commitment: "confirmed",
     fetchMiddleware: requestIntervalMs > 0
       ? (_info, _init, fetch) => {
@@ -240,6 +237,19 @@ export async function connectDevnet(
       }
       : undefined,
   });
+}
+
+export async function connectDevnet(
+  config: Week13Config,
+  requestIntervalMs = DEVNET_RPC_INTERVAL_MS,
+): Promise<{
+  connection: Connection;
+  owner: Keypair;
+}> {
+  if (config.cluster !== "devnet") {
+    throw new Error("Refusing to run outside Solana Devnet.");
+  }
+  const connection = devnetConnection(process.env.SOLANA_RPC_URL ?? config.rpcUrl, requestIntervalMs);
   const genesisHash = await connection.getGenesisHash();
   if (genesisHash !== DEVNET_GENESIS_HASH) {
     throw new Error(`RPC is not Solana Devnet (genesis hash ${genesisHash}).`);
@@ -252,12 +262,11 @@ export async function connectDevnet(
   if (config.wallet !== owner.publicKey.toBase58()) {
     throw new Error("Configured wallet does not match ANCHOR_WALLET.");
   }
-  config.rpcUrl = rpcUrl;
   return { connection, owner };
 }
 
 export async function openDevnetContext(
-  requestIntervalMs = 0,
+  requestIntervalMs = DEVNET_RPC_INTERVAL_MS,
 ): Promise<DevnetContext> {
   const config = readConfig();
   const { connection, owner } = await connectDevnet(config, requestIntervalMs);
@@ -266,8 +275,7 @@ export async function openDevnetContext(
     new anchor.Wallet(owner),
     { commitment: "confirmed", preflightCommitment: "confirmed" },
   );
-  anchor.setProvider(provider);
-  const program = anchor.workspace.LiquidityVault as anchor.Program<LiquidityVault>;
+  const program = new anchor.Program<LiquidityVault>(idl as unknown as LiquidityVault, provider);
   if (!program.programId.equals(new PublicKey(config.programId))) {
     throw new Error("Anchor IDL Program ID does not match devnet-vault.json.");
   }
