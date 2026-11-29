@@ -1,0 +1,9 @@
+target/
+node_modules/
+.anchor/
+.env
+.env.*
+!.env.example
+*keypair*.json
+id.json
+wallet.json

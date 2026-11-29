@@ -1,0 +1,41 @@
+{
+  "name": "liquidity-vault-week-13",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "packageManager": "yarn@1.22.22",
+  "scripts": {
+    "build": "anchor build",
+    "typecheck": "tsc --noEmit",
+    "test": "anchor test",
+    "test:ts": "ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts",
+    "setup:devnet": "ts-node scripts/setup-devnet.ts",
+    "swap:devnet": "ts-node scripts/swap-devnet.ts",
+    "verify:devnet": "ts-node scripts/verify-devnet.ts",
+    "position:open": "ts-node scripts/open-position.ts",
+    "position:collect-fees": "ts-node scripts/collect-fees.ts",
+    "position:close": "ts-node scripts/close-position.ts",
+    "position:rebalance": "ts-node scripts/rebalance.ts",
+    "return:single-asset": "ts-node scripts/return-to-single-asset.ts",
+    "position:verify": "yarn verify:devnet"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.31.1",
+    "@raydium-io/raydium-sdk-v2": "0.2.87-alpha",
+    "@solana/spl-token": "0.4.9",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "5.2.3",
+    "decimal.js": "10.4.3"
+  },
+  "devDependencies": {
+    "@types/bn.js": "5.1.5",
+    "@types/chai": "4.3.12",
+    "@types/mocha": "10.0.7",
+    "@types/node": "22.10.2",
+    "chai": "4.3.10",
+    "mocha": "10.4.0",
+    "ts-mocha": "10.0.0",
+    "ts-node": "10.9.2",
+    "typescript": "5.3.3"
+  }
+}

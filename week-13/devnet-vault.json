@@ -1,0 +1,35 @@
+{
+  "cluster": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "wallet": "8e4137ux92gPoVgbAhx3kSYiaG927NWeuj5BDfXinfSF",
+  "programId": "HoP4zCHEA73gfjMkJie5tXxszwyYACBPbEP4fGBDbKgr",
+  "raydium": {
+    "programId": "DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH",
+    "ammConfig": "CD4aJtX11cqTCAc83nxSPkkh5JW2yjD6uwHeovjqQ1qu",
+    "pool": "889kbXvW5YXzx9qpfwLw3NbhKQMsGMccPhYRRzNCVrH1",
+    "poolVault0": "q8B7jJ7nMqSgYadpj391CSHYqxLZUfXBwaforkUcFEJ",
+    "poolVault1": "Bwrth27u6ZP5o1jZ88WcxW6QDFK6UGbs7pDMvcPvCQcd",
+    "observationState": "BpeiTF6gHJwscV7Fu7aJ68T4gVakSnEk1if5nHtV8Zys",
+    "tickArrayBitmapExtension": "7aHnisaQ1HvZ2jC8y9Dd16iS1ArJoHa2JHdvm1R3qbkv",
+    "tickSpacing": 60
+  },
+  "tokens": {
+    "primary": {
+      "symbol": "W11A",
+      "mint": "6j2Zgf3zVJ4A98qVPpBYZ1s8q8Ea4XrqqcAtbGLt38xq",
+      "decimals": 6,
+      "walletTokenAccount": "7NTpHNciScTY8tvx28yTxBqBxXVWv7GiZJMcthrhGDhS"
+    },
+    "secondary": {
+      "symbol": "W11B",
+      "mint": "F3Qyz9uuMWzwFGXCwCn2DVbY4TubYbNTBgb2yP8QJBpk",
+      "decimals": 6,
+      "walletTokenAccount": "FMx4MbVrzQLU7FeN6FXy3ytS2cF1woMGzbRdFyqsNVsX"
+    }
+  },
+  "accounts": null,
+  "transactions": {},
+  "position": null,
+  "operations": [],
+  "sol": {}
+}
