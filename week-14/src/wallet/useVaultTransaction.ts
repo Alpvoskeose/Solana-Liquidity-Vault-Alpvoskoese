@@ -4,15 +4,19 @@ import {
   inspectTransaction, loadPending, pendingKey, prepareTransaction, recoverSignature, type PendingTransaction, type TransactionAmounts,
 } from '../blockchain/transaction';
 import { programId } from '../blockchain/instructions';
+import type { PublicKey } from '@solana/web3.js';
 import type { Operation } from '../blockchain/vault-client';
 import { verifyCluster, walletCluster } from './WalletProviders';
 
 const busyPhases = ['preparing', 'signing', 'sending'] as const;
 
-export function useVaultTransaction(refresh: (slot?: number) => Promise<void>) {
+export function useVaultTransaction(
+  refresh: (slot?: number) => Promise<void>, scopeProgram: PublicKey = programId,
+  reconcile?: (pending: PendingTransaction) => Promise<boolean>,
+) {
   const { connection } = useConnection();
   const { publicKey, signTransaction } = useWallet();
-  const scope = publicKey ? pendingKey(walletCluster, programId, publicKey) : '';
+  const scope = publicKey ? pendingKey(walletCluster, scopeProgram, publicKey) : '';
   const current = useRef(scope);
   current.current = scope;
   const running = useRef(false);
@@ -58,7 +62,15 @@ export function useVaultTransaction(refresh: (slot?: number) => Promise<void>) {
       if (!saved || saved.signature === pending.signature) update(receipt.status, pending.signature, receipt);
       return true;
     }
-    if (receipt.status === 'unknown' && current.current === scope) await refresh().catch(() => {});
+    if (receipt.status === 'unknown' && current.current === scope) {
+      await refresh().catch(() => {});
+      if (reconcile && await reconcile(pending) && loadPending(localStorage, scope)?.signature === pending.signature) {
+        localStorage.removeItem(scope);
+        setLocked(false);
+        update('escrowReconciled', pending.signature);
+        return true;
+      }
+    }
     update(receipt.status, pending.signature);
     return false;
   }
@@ -81,7 +93,7 @@ export function useVaultTransaction(refresh: (slot?: number) => Promise<void>) {
     }
   }
 
-  async function submit(operation: Operation, beforeSign: () => Promise<void>) {
+  async function submit(operation: Operation, beforeSign: () => Promise<void>, onSigned?: () => void) {
     if (!scope || running.current) return;
     running.current = true;
     let pending: PendingTransaction | undefined;
@@ -107,8 +119,11 @@ export function useVaultTransaction(refresh: (slot?: number) => Promise<void>) {
         if (current.current !== scope) throw new Error('walletChanged');
         const signature = recoverSignature(message, signed);
         if (loadPending(localStorage, scope)) throw new Error('txBusy');
-        const intent: PendingTransaction = { signature, lastValidBlockHeight, action: operation.action };
-        try { localStorage.setItem(scope, JSON.stringify(intent)); } catch { throw new Error('storageBlocked'); }
+        const intent: PendingTransaction = {
+          signature, lastValidBlockHeight, action: operation.action,
+          target: operation.target, expectedTerms: operation.expectedTerms,
+        };
+        try { onSigned?.(); localStorage.setItem(scope, JSON.stringify(intent)); } catch { throw new Error('storageBlocked'); }
         pending = intent;
         setLocked(true);
         update('sending', signature);

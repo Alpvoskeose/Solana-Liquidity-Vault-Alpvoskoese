@@ -7,8 +7,11 @@ import { canDeposit, canWithdraw, decodeUserCard, decodeVaultState, deriveDemoUs
 import { addresses as a, programId, vaultInstruction } from './instructions';
 import { parseAmount } from './amounts';
 
+export type VaultAction = 'card' | 'deposit' | 'withdraw' | 'swap' | 'open' | 'close' | 'collect';
 export interface Operation {
-  action: 'card' | 'deposit' | 'withdraw' | 'swap' | 'open' | 'close' | 'collect';
+  action: VaultAction | 'fundOrder' | 'releaseOrder' | 'refundOrder';
+  target?: string;
+  expectedTerms?: string;
   instructions: TransactionInstruction[];
   details: Array<[label: string, value: string]>;
   createdAt: number;

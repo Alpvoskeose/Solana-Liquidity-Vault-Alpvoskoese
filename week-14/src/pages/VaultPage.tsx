@@ -3,12 +3,12 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { displayAmount } from '../blockchain/amounts';
 import { isEcoPatron } from '../blockchain/vault';
 import {
-  adminBlock, buildUserOperation, isAdmin, operationBlock, readVault, sumBalance, type Operation, type VaultSnapshot,
+  adminBlock, buildUserOperation, isAdmin, operationBlock, readVault, sumBalance, type Operation, type VaultAction, type VaultSnapshot,
 } from '../blockchain/vault-client';
 import { explorerTransaction } from '../config/vault';
 import type { Locale } from '../localization/messages';
 import { vaultText } from '../localization/vault';
-import { verifyCluster, walletCluster, WalletProviders } from '../wallet/WalletProviders';
+import { verifyCluster, walletCluster } from '../wallet/WalletProviders';
 import { WalletControls } from '../wallet/WalletControls';
 import { useVaultTransaction } from '../wallet/useVaultTransaction';
 
@@ -106,7 +106,7 @@ function VaultContent({ locale }: { locale: Locale }) {
   const state = current?.state;
   const shares = current ? sumBalance(current.balances.shares) : 0n;
 
-  async function quote(nextAction: Operation['action']) {
+  async function quote(nextAction: VaultAction) {
     if (!publicKey || !current || locked || quoteLock.current) return;
     quoteLock.current = true;
     setQuoting(true);
@@ -147,6 +147,7 @@ function VaultContent({ locale }: { locale: Locale }) {
             && ix.keys.every((key, i) => key.pubkey.equals(right.instructions[index]!.keys[i]!.pubkey)));
         if (!match(displayed, updated)) throw new Error('quoteExpired');
       } else {
+        if (displayed.action === 'fundOrder' || displayed.action === 'releaseOrder' || displayed.action === 'refundOrder') return;
         const reason = adminBlock(latest, publicKey, displayed.action);
         if (reason) throw new Error(reason);
         if (latest.state.position_nonce.toString() !== baseline.state.position_nonce.toString()
@@ -268,5 +269,5 @@ function VaultContent({ locale }: { locale: Locale }) {
 }
 
 export default function VaultPage({ locale, active }: { locale: Locale; active: boolean }) {
-  return <WalletProviders>{active && <VaultContent locale={locale} />}</WalletProviders>;
+  return active ? <VaultContent locale={locale} /> : null;
 }

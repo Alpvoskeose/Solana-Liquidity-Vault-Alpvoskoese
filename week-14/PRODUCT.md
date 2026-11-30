@@ -1,5 +1,7 @@
 # Appcycling — Week 14.3 Product
 
+Демонстрационная оплата в My Orders появилась в Week 14.4. [Order Escrow](ESCROW.md)
+
 Запуск из `week-14` с Node 24 и npm 11.19. После `npm ci` выполните `npm run dev`. `npm run build` включает TypeScript и production build. [Foundation](FOUNDATION.md) · [Core Web3](CORE_WEB3.md)
 
 ## Пользовательский сценарий

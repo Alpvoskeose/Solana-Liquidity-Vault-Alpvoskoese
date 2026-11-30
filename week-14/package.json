@@ -9,7 +9,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --import tsx --test --test-isolation=none tests/*.test.ts",
     "setup:demo": "node --import tsx scripts/setup-devnet-demo.ts",
-    "test:raydium": "sh tests/run-raydium.sh"
+    "test:raydium": "sh tests/run-raydium.sh",
+    "test:escrow": "sh tests/run-escrow.sh"
   },
   "dependencies": {
     "@coral-xyz/anchor": "0.31.1",

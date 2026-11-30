@@ -7,6 +7,8 @@ export interface PendingTransaction {
   signature: string;
   lastValidBlockHeight: number;
   action: Operation['action'];
+  target?: string;
+  expectedTerms?: string;
 }
 
 export interface TransactionAmounts {
@@ -75,6 +77,9 @@ export async function prepareTransaction(connection: Connection, owner: PublicKe
     const reason = simulation.value.logs?.join('\n') ?? '';
     if (/TooLittleOutputReceived|PriceSlippageCheck|SlippageExceeded/i.test(reason)) throw new Error('slippageError');
     if (/insufficient funds|AccountNotFound/i.test(reason)) throw new Error('insufficient');
+    if (/EscrowUnauthorized/.test(reason)) throw new Error('escrowUnauthorized');
+    if (/InvalidSchedule/.test(reason)) throw new Error('escrowSchedule');
+    if (/TerminalOrder/.test(reason)) throw new Error('escrowSettled');
     if (/Unauthorized/i.test(reason)) throw new Error('unauthorized');
     throw new Error('simulation');
   }

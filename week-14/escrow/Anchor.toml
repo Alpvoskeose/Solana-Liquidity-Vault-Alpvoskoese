@@ -1,0 +1,13 @@
+[toolchain]
+anchor_version = "0.31.1"
+solana_version = "2.1.0"
+
+[programs.localnet]
+order_escrow = "2GQrEeMiNQFpzMyESucpfymbcm8dKYwnQEjf9M8sQFmD"
+
+[programs.devnet]
+order_escrow = "2GQrEeMiNQFpzMyESucpfymbcm8dKYwnQEjf9M8sQFmD"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"

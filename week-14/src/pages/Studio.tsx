@@ -1,3 +1,5 @@
+import { linkedClient } from '../services/order-link';
+import { escrowText } from '../localization/escrow';
 import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '../localization/messages';
 import { productText, type ProductKey } from '../localization/product';
@@ -19,7 +21,7 @@ export function Studio({ locale, query, active }: { locale: Locale; query: strin
   const [master, setMaster] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [editing, setEditing] = useState<OrderDraft>();
-  const [error, setError] = useState<ProductKey>();
+  const [error, setError] = useState<ProductKey | 'linked'>();
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const change = useRef(0);
@@ -59,6 +61,7 @@ export function Studio({ locale, query, active }: { locale: Locale; query: strin
     const params = new URLSearchParams(query);
     const id = params.get('edit');
     if (id) {
+      if (linkedClient(id)) { resetStudio(); setError('linked'); return; }
       const generation = ++change.current;
       void Promise.all([localOrders.get(id), photos.get(id)]).then(([draft, saved]) => {
         if (generation !== change.current) return;
@@ -115,6 +118,7 @@ export function Studio({ locale, query, active }: { locale: Locale; query: strin
 
   async function save() {
     if (!file || !currentConcept || !estimate || !masterId || writing.current) return;
+    if (editing && linkedClient(editing.id)) { setError('linked'); return; }
     writing.current = true;
     setBusy(true); setError(undefined);
     try {
@@ -132,7 +136,7 @@ export function Studio({ locale, query, active }: { locale: Locale; query: strin
 
   return <main id={active ? 'main' : undefined} tabIndex={-1} hidden={!active} className="product-page">
     <div className="product-heading"><span>{t('demo')}</span><h1>{t('studioTitle')}</h1><p>{t('demoStudio')}</p></div>
-    {error && <p className="product-error" role="alert">{t(error)}</p>}
+    {error && <p className="product-error" role="alert">{error === 'linked' ? escrowText(locale, error) : t(error)}</p>}
     <div className="studio-grid">
       <section className="product-panel">
         <h2>{t('photo')}</h2>

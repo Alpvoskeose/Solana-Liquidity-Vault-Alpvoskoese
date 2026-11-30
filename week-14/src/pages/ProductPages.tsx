@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { linkedClient } from '../services/order-link';
+import { escrowText } from '../localization/escrow';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { Locale } from '../localization/messages';
 import { localized, listingCopy, makerCopy, productText, type ProductKey } from '../localization/product';
 import { conceptImage, garmentImage, matchingMasters, masters, products } from '../services/catalog';
@@ -117,6 +119,7 @@ function DraftCard({ draft, locale, expanded, remove }: {
   }, [draft.id]);
   useEffect(() => { setShow(expanded); }, [expanded]);
   const brief = makeBrief(draft.design, draft.selection, draft.photoName, locale);
+  const linked = linkedClient(draft.id);
   return <article className="product-panel draft-card">
     <div className="draft-overview">
       <img src={url || garmentImage(draft.design.garment)} alt={t('photo')} />
@@ -124,11 +127,14 @@ function DraftCard({ draft, locale, expanded, remove }: {
         <p>{masters.find(({ id }) => id === draft.masterId)?.name} · {formatKzt(draft.estimateKzt, locale)}</p>
         <div className="product-actions">
           <button className="product-secondary" type="button" aria-expanded={show} onClick={() => setShow(!show)}>{t('detailsLabel')}</button>
-          <a className="product-text" href={`#/studio?edit=${encodeURIComponent(draft.id)}`}>{t('edit')}</a>
-          <button className="product-text" type="button" onClick={() => setConfirm(true)}>{t('remove')}</button>
+          {!linked && <>
+            <a className="product-text" href={`#/studio?edit=${encodeURIComponent(draft.id)}`}>{t('edit')}</a>
+            <button className="product-text" type="button" onClick={() => setConfirm(true)}>{t('remove')}</button>
+          </>}
         </div>
       </div>
     </div>
+    {linked && <p>{escrowText(locale, 'linked')}</p>}
     {show && <div className="product-brief"><h3>{t('brief')}</h3><pre>{brief}</pre><BriefActions brief={brief} locale={locale} /></div>}
     {confirm && <div className="product-actions"><p>{t('deleteConfirm')}</p>
       <button type="button" className="product-primary" disabled={busy} onClick={async () => {
@@ -141,7 +147,9 @@ function DraftCard({ draft, locale, expanded, remove }: {
   </article>;
 }
 
-export function Orders({ locale, query }: { locale: Locale; query: string }) {
+export function Orders({ locale, query, renderEscrow }: {
+  locale: Locale; query: string; renderEscrow: (drafts: readonly OrderDraft[], selected: string | null) => ReactNode;
+}) {
   const t = (key: ProductKey) => productText(locale, key);
   const [drafts, setDrafts] = useState<readonly OrderDraft[]>();
   const [error, setError] = useState(false);
@@ -152,13 +160,15 @@ export function Orders({ locale, query }: { locale: Locale; query: string }) {
     return () => { current = false; };
   }, []);
   return <main id="main" tabIndex={-1} className="product-page">
-    <div className="product-heading"><h1>{t('orders')}</h1><p>{t('ordersBody')}</p><p className="soft-note">{t('payment')}</p></div>
+    <div className="product-heading"><h1>{t('orders')}</h1><p>{t('ordersBody')}</p></div>
     {error ? <p role="alert">{t('storage')}</p> : !drafts ? <p role="status">{t('loading')}</p> : !drafts.length
       ? <section className="product-panel"><h2>{t('emptyOrders')}</h2><a className="product-primary" href="#/studio">{t('start')}</a></section>
       : <div className="order-list">{drafts.map((draft) => <DraftCard key={draft.id} draft={draft} locale={locale}
         expanded={draft.id === selected} remove={async (id) => {
+          if (linkedClient(id)) throw new Error('linked');
           await localOrders.remove(id);
           setDrafts((items) => items?.filter((item) => item.id !== id));
         }} />)}</div>}
+    {renderEscrow(drafts ?? [], selected)}
   </main>;
 }

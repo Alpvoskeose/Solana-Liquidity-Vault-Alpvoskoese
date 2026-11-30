@@ -172,3 +172,17 @@
     .product-primary, .product-secondary { transition: background-color 160ms ease, border-color 160ms ease; }
   }
 }
+
+@layer components {
+  .escrow-panel { @apply mt-6 space-y-4; }
+  .escrow-panel h3 { @apply text-lg font-semibold; }
+  .escrow-panel .network { @apply m-0; }
+  .escrow-form { @apply grid gap-4 rounded-xl border border-stone-200 bg-paper p-4 sm:p-5; }
+  .escrow-form label { @apply grid gap-1.5 text-sm font-medium; }
+  .escrow-form select, .escrow-form input { @apply w-fit max-w-full; }
+  .escrow-form input { @apply max-w-36; }
+  .escrow-preview, .escrow-record { @apply bg-paper; }
+  .escrow-preview pre { @apply max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-white p-3 text-sm [overflow-wrap:anywhere]; }
+  .escrow-preview summary, .escrow-record summary { @apply cursor-pointer text-sm font-semibold text-olive; }
+  .escrow-terms code, .escrow-form code, .escrow-preview code { @apply break-all; }
+}
