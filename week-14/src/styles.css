@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(".");
 
 @theme {
   --font-sans: "Inter Variable", sans-serif;
@@ -88,7 +88,7 @@
   .product-heading p, .home-section p { @apply max-w-xl text-base leading-relaxed text-stone-700; }
   .product-primary, .product-secondary { @apply inline-flex w-fit items-center justify-center rounded-lg px-4 py-2.5 text-sm leading-snug font-semibold; }
   .product-primary { @apply bg-olive text-white hover:bg-[#435626] disabled:cursor-not-allowed disabled:opacity-50; }
-  .product-secondary { @apply border border-[#d9d9ce] bg-white text-ink hover:border-olive hover:text-olive; }
+  .product-secondary { @apply border border-[#d9d9ce] bg-white text-ink enabled:hover:border-olive enabled:hover:text-olive disabled:cursor-not-allowed disabled:opacity-50; }
   .product-secondary[aria-pressed="true"], .product-secondary[aria-current] { @apply border-olive bg-[#edf0e6] text-olive; }
   .product-text { @apply w-fit text-sm leading-relaxed font-semibold text-olive underline decoration-olive/35 underline-offset-4 hover:decoration-olive; }
   .product-actions, .category-links, .concept-options { @apply flex flex-wrap items-center gap-3; }
@@ -164,7 +164,7 @@
     header nav { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5,minmax(0,1fr));
       gap: 0; padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom)); border-top: 1px solid #d9d9ce; background: #fff; }
     header nav a { display: grid; align-items: center; min-height: 3rem; padding: 0.35rem 0.1rem;
-      text-align: center; font-size: 0.79rem; line-height: 1.15; }
+      min-width: 0; overflow-wrap: anywhere; text-align: center; font-size: 0.79rem; line-height: 1.15; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .editorial-card img { transition: filter 180ms ease; }

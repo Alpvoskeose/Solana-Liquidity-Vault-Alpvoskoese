@@ -21,6 +21,7 @@ export function useVaultTransaction(
   current.current = scope;
   const running = useRef(false);
   const [entry, setEntry] = useState<({ phase: string; signature?: string } & TransactionAmounts) | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [checking, setChecking] = useState(false);
   const [locked, setLocked] = useState(false);
 
@@ -43,7 +44,10 @@ export function useVaultTransaction(
     return () => window.removeEventListener('storage', load);
   }, [scope]);
 
-  useEffect(() => () => { current.current = ''; }, []);
+  useEffect(() => {
+    current.current = scope;
+    return () => { current.current = ''; };
+  }, [scope]);
 
   function update(phase: string, signature?: string, amounts: TransactionAmounts = {}) {
     if (current.current === scope) setEntry({ phase, signature, ...amounts });
@@ -52,9 +56,12 @@ export function useVaultTransaction(
   async function settle(pending: PendingTransaction) {
     const receipt = await inspectTransaction(connection, pending);
     if ('slot' in receipt) {
-      update(receipt.status, pending.signature, receipt);
       if (current.current === scope) {
-        try { await refresh(receipt.slot); } catch { return true; }
+        try { await refresh(receipt.slot); }
+        catch {
+          update('finalizedRefresh', pending.signature, receipt);
+          return true;
+        }
       }
       const saved = loadPending(localStorage, scope);
       if (saved?.signature === pending.signature) localStorage.removeItem(scope);
@@ -66,7 +73,7 @@ export function useVaultTransaction(
       await refresh().catch(() => {});
       if (reconcile && await reconcile(pending) && loadPending(localStorage, scope)?.signature === pending.signature) {
         localStorage.removeItem(scope);
-        setLocked(false);
+        if (current.current === scope) setLocked(false);
         update('escrowReconciled', pending.signature);
         return true;
       }
@@ -76,7 +83,8 @@ export function useVaultTransaction(
   }
 
   async function check() {
-    if (!scope || checking || running.current) return;
+    if (!scope || running.current) return;
+    running.current = true;
     setChecking(true);
     try {
       const pending = loadPending(localStorage, scope);
@@ -89,6 +97,7 @@ export function useVaultTransaction(
       try { signature = loadPending(localStorage, scope)?.signature; } catch { /* Storage is unavailable. */ }
       update(signature ? 'unknown' : 'storageBlocked', signature);
     } finally {
+      running.current = false;
       setChecking(false);
     }
   }
@@ -96,6 +105,7 @@ export function useVaultTransaction(
   async function submit(operation: Operation, beforeSign: () => Promise<void>, onSigned?: () => void) {
     if (!scope || running.current) return;
     running.current = true;
+    setSubmitting(true);
     let pending: PendingTransaction | undefined;
     try {
       const perform = async () => {
@@ -150,11 +160,12 @@ export function useVaultTransaction(
       else update(error instanceof Error ? error.message : 'rpcError');
     } finally {
       running.current = false;
+      setSubmitting(false);
     }
   }
 
   return {
     entry, check, checking, submit, locked,
-    busy: running.current || checking || busyPhases.some((phase) => phase === entry?.phase),
+    busy: submitting || checking || busyPhases.some((phase) => phase === entry?.phase),
   };
 }

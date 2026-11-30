@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createAssociatedTokenAccountIdempotentInstruction, createMintToInstruction } from '@solana/spl-token';
-import { Connection, Keypair, PublicKey, sendAndConfirmTransaction, SystemProgram, Transaction, TransactionInstruction } from '@solana/web3.js';
+import { createAssociatedTokenAccountIdempotentInstruction, createBurnInstruction, createMintToInstruction } from '@solana/spl-token';
+import { Connection, Keypair, PublicKey, sendAndConfirmTransaction, SystemProgram, Transaction, TransactionInstruction, VersionedTransaction } from '@solana/web3.js';
 import { displayAmount } from '../src/blockchain/amounts';
 import { buildAdminOperation } from '../src/blockchain/clmm';
 import { addresses as a, vaultInstruction } from '../src/blockchain/instructions';
@@ -36,7 +36,13 @@ async function send(operation: Operation, requireCpi = false) {
   const summary = await rpc.confirmTransaction({ blockhash: tx.recentBlockhash!, lastValidBlockHeight, signature }, 'confirmed');
   assert.equal(summary.value.err, null);
   if (requireCpi) {
-    const receipt = await rpc.getTransaction(signature, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 });
+    let receipt = null;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      receipt = await rpc.getTransaction(signature, { commitment: 'confirmed', maxSupportedTransactionVersion: 0 });
+      if (receipt) break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    assert(receipt, 'Confirmed Localnet transaction did not become available from RPC');
     const raydium = new PublicKey(devnetVault.raydium.programId);
     assert(receipt?.meta?.innerInstructions?.some(({ instructions }) => instructions.some(
       (ix) => receipt.transaction.message.staticAccountKeys[ix.programIdIndex]?.equals(raydium),
@@ -85,3 +91,27 @@ snap = await readVault(rpc, owner);
 assert.equal(snap.vault.shares, 0n);
 assert.equal(snap.vault.primary, 0n);
 console.log('Localnet real CPI lifecycle and final redemption passed.');
+
+// Keep the availability check at the end. This validator is discarded by the test runner.
+await send(buildUserOperation(snap, owner, 'deposit', '2'));
+snap = await readVault(rpc, owner);
+await send(await buildAdminOperation(rpc, snap, owner, 'swap', '0.4'), true);
+snap = await readVault(rpc, owner);
+await send(await buildAdminOperation(rpc, snap, owner, 'open', '0.2'), true);
+const active = await readVault(rpc, owner);
+const settlement = await Promise.all((['collect', 'close'] as const).map((action) => buildAdminOperation(rpc, active, owner, action, '')));
+await sendAndConfirmTransaction(rpc, new Transaction().add(
+  createBurnInstruction(addresses.shareAta, a.share_mint, owner, 1n),
+), [payer], { commitment: 'confirmed' });
+const afterBurn = await readVault(rpc, owner);
+assert.equal(afterBurn.vault.shares, active.vault.shares - 1n);
+assert.deepEqual({ ...afterBurn.vault, shares: active.vault.shares }, active.vault);
+assert(afterBurn.state.position_active);
+assert.throws(() => buildUserOperation(afterBurn, owner, 'withdraw', '1'), /activeBlocked/);
+for (const { instructions } of settlement) {
+  const tx = new Transaction({ feePayer: owner, ...await rpc.getLatestBlockhash() }).add(...instructions);
+  const simulated = await rpc.simulateTransaction(new VersionedTransaction(tx.compileMessage()), { sigVerify: false });
+  assert(simulated.value.err);
+  assert.match(simulated.value.logs?.join('\n') ?? '', /InvalidVaultState/);
+}
+console.log('Localnet availability regression: external SPL burn reduced live supply; active CLMM settlement rejected while Vault token balances stayed intact.');

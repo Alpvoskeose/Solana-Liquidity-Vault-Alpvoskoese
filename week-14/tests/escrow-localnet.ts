@@ -77,6 +77,14 @@ await reject(mutateData(invalid.op, (data) => data.writeBigUInt64LE(0n, 24)), /I
 await reject(mutateData(invalid.op, (data) => data.writeBigInt64LE(BigInt(now - 1), 32)), /InvalidSchedule/);
 await reject(mutateData(invalid.op, (data) => data.writeBigInt64LE(0n, 40)), /InvalidSchedule/);
 await reject(mutateData(invalid.op, (data) => data.writeBigUInt64LE(300_000_000n, 24)), /insufficient|Transfer: insufficient/i);
+const failedBlock = await rpc.getLatestBlockhash();
+const unfunded = new Transaction({ ...failedBlock, feePayer: feePayer.publicKey }).add(
+  ...mutateData(invalid.op, (data) => data.writeBigUInt64LE(300_000_000n, 24)).instructions,
+);
+unfunded.sign(feePayer, client);
+const failedSignature = await rpc.sendRawTransaction(unfunded.serialize(), { skipPreflight: true });
+const failed = await rpc.confirmTransaction({ ...failedBlock, signature: failedSignature }, 'finalized');
+assert(failed.value.err, 'insufficient funding must roll back PDA initialization');
 assert.equal(await readOrder(rpc, invalid.address), null);
 assert.equal(await balance(client.publicKey), clientBefore);
 await send([...first.op.instructions, ...second.op.instructions], client);

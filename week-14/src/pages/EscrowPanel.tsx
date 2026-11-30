@@ -14,7 +14,7 @@ import { type Locale } from '../localization/messages';
 import { escrowText, isEscrowKey, type EscrowKey } from '../localization/escrow';
 import { productText } from '../localization/product';
 import { vaultText } from '../localization/vault';
-import { conceptTitle, formatKzt } from '../services/design';
+import { conceptTitle, formatKzt, makeBrief } from '../services/design';
 import { masters } from '../services/catalog';
 import { linkClient, linkedClient } from '../services/order-link';
 import type { OrderDraft } from '../types/product';
@@ -45,6 +45,7 @@ export function EscrowPanel({ locale, drafts, selected }: {
   current.current = wallet;
   const [orders, setOrders] = useState<EscrowOrder[]>([]);
   const [now, setNow] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -54,25 +55,37 @@ export function EscrowPanel({ locale, drafts, selected }: {
   const [days, setDays] = useState('3');
   const [arbitrationDays, setArbitrationDays] = useState('2');
   const direct = drafts.find((draft) => draft.id === (choice || selected));
-  const generation = useRef(0);
+  const inFlight = useRef<{ wallet: string; minSlot: number; token: symbol; done: Promise<void> } | undefined>(undefined);
 
-  const refresh = useCallback(async (minSlot?: number) => {
-    if (!publicKey) return;
-    const version = ++generation.current;
-    try {
+  const refresh = useCallback((minSlot?: number): Promise<void> => {
+    if (!publicKey) return Promise.resolve();
+    const active = inFlight.current?.wallet === wallet ? inFlight.current : undefined;
+    if (active && active.minSlot >= (minSlot ?? 0)) return active.done;
+    setLoading(true);
+    const token = Symbol();
+    const done = (async () => {
+      await active?.done.catch(() => {});
+      if (current.current !== wallet) return;
       await verifyCluster(connection);
       const program = await connection.getAccountInfo(escrowProgram, 'finalized');
       if (!program?.executable) throw new Error('escrowConfig');
       const clock = await readEscrowClock(connection);
       const accounts = await findOrders(connection, publicKey, minSlot);
-      if (current.current !== wallet || generation.current !== version) return;
-      setOrders(accounts); setNow(clock); setLoadError('');
-    } catch (err) {
-      if (current.current === wallet && generation.current === version) {
+      if (current.current === wallet && inFlight.current?.token === token) {
+        setOrders(accounts); setNow(clock); setLoadError('');
+      }
+    })().catch((err) => {
+      if (current.current === wallet && inFlight.current?.token === token) {
         setLoadError(err instanceof Error ? err.message : 'rpcError');
       }
       throw err;
-    }
+    }).finally(() => {
+      if (inFlight.current?.token !== token) return;
+      inFlight.current = undefined;
+      if (current.current === wallet) setLoading(false);
+    });
+    inFlight.current = { wallet, minSlot: minSlot ?? 0, token, done };
+    return done;
   }, [connection, publicKey, wallet]);
 
   const reconcile = useCallback(async (pending: PendingTransaction) => {
@@ -82,7 +95,7 @@ export function EscrowPanel({ locale, drafts, selected }: {
   const transaction = useVaultTransaction(refresh, escrowProgram, reconcile);
 
   useEffect(() => {
-    setOrders([]); setPlan(undefined); setNow(0); setLoadError(''); setError('');
+    setOrders([]); setPlan(undefined); setNow(0); setLoadError(''); setError(''); setLoading(false);
     if (!wallet) return;
     void refresh().catch(() => {});
     const timer = setInterval(() => { void refresh().catch(() => {}); }, 20_000);
@@ -181,7 +194,7 @@ export function EscrowPanel({ locale, drafts, selected }: {
     <WalletControls locale={locale} />
     {!publicKey && <p>{common('walletRequired')}</p>}
     {publicKey && <>
-      <div className="product-actions"><button className="product-secondary" type="button" disabled={busy || transaction.busy}
+      <div className="product-actions"><button className="product-secondary" type="button" disabled={loading || busy || transaction.busy}
         onClick={() => { void refresh().catch(() => {}); }}>{common('refresh')}</button></div>
       {!now && !loadError && <p role="status">{common('loading')}</p>}
       {loadError && <p role="alert">{common(loadError)}</p>}
@@ -204,7 +217,9 @@ export function EscrowPanel({ locale, drafts, selected }: {
       {plan && <section className="product-panel escrow-preview" aria-label={common('review')}>
         <h3>{common('review')} · {common(plan.operation.action)}</h3>
         {plan.draft && <p>{conceptTitle(plan.draft.design, locale)} · {t('workEstimate')} {formatKzt(plan.draft.estimateKzt, locale)}</p>}
-        {plan.draft?.brief && <details><summary>{productText(locale, 'brief')}</summary><pre>{plan.draft.brief}</pre></details>}
+        {plan.draft && <details><summary>{productText(locale, 'brief')}</summary><pre>{
+          makeBrief(plan.draft.design, plan.draft.selection, plan.draft.photoName, locale)
+        }</pre></details>}
         {terms(plan.order)}
         <p>{t('destination')}: <code>{(plan.operation.action === 'fundOrder' ? plan.order.address
           : plan.operation.action === 'releaseOrder' ? plan.order.maker : plan.order.client).toBase58()}</code></p>

@@ -1,0 +1,184 @@
+{
+  "date": "2026-11-30",
+  "npm": "11.19.1",
+  "audits": [
+    {
+      "scope": "all",
+      "before": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 6,
+        "critical": 0,
+        "total": 6
+      },
+      "after": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 4,
+        "critical": 0,
+        "total": 4
+      },
+      "clearedAdvisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-82x6-q7mm-w9cf",
+          "range": "<4.2.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-v5mp-jgw5-2x6j",
+          "range": "<4.1.2"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-4qx8-w7c3-pj3p",
+          "range": "<=5.0.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-9j65-hcg3-gc64",
+          "range": "<=5.0.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-9qmh-m7c6-f92p",
+          "range": "<=5.0.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-h895-cgqg-jf52",
+          "range": "<=5.0.0"
+        }
+      ],
+      "remaining": {
+        "@raydium-io/raydium-sdk-v2": {
+          "severity": "high",
+          "via": [
+            "@solana/spl-token"
+          ],
+          "fixAvailable": {
+            "isSemVerMajor": true
+          }
+        },
+        "@solana/buffer-layout-utils": {
+          "severity": "high",
+          "via": [
+            "bigint-buffer"
+          ],
+          "fixAvailable": {
+            "name": "@solana/spl-token",
+            "version": "0.1.8",
+            "isSemVerMajor": true
+          }
+        },
+        "@solana/spl-token": {
+          "severity": "high",
+          "via": [
+            "@solana/buffer-layout-utils"
+          ],
+          "fixAvailable": {
+            "name": "@solana/spl-token",
+            "version": "0.1.8",
+            "isSemVerMajor": true
+          }
+        },
+        "bigint-buffer": {
+          "severity": "high",
+          "via": [
+            "https://github.com/advisories/GHSA-3gc7-fjrx-p6mg"
+          ],
+          "fixAvailable": {
+            "name": "@solana/spl-token",
+            "version": "0.1.8",
+            "isSemVerMajor": true
+          }
+        }
+      }
+    },
+    {
+      "scope": "prod",
+      "before": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 6,
+        "critical": 0,
+        "total": 6
+      },
+      "after": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 4,
+        "critical": 0,
+        "total": 4
+      },
+      "clearedAdvisories": [
+        {
+          "url": "https://github.com/advisories/GHSA-82x6-q7mm-w9cf",
+          "range": "<4.2.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-v5mp-jgw5-2x6j",
+          "range": "<4.1.2"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-4qx8-w7c3-pj3p",
+          "range": "<=5.0.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-9j65-hcg3-gc64",
+          "range": "<=5.0.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-9qmh-m7c6-f92p",
+          "range": "<=5.0.0"
+        },
+        {
+          "url": "https://github.com/advisories/GHSA-h895-cgqg-jf52",
+          "range": "<=5.0.0"
+        }
+      ],
+      "remaining": {
+        "@raydium-io/raydium-sdk-v2": {
+          "severity": "high",
+          "via": [
+            "@solana/spl-token"
+          ],
+          "fixAvailable": {
+            "isSemVerMajor": true
+          }
+        },
+        "@solana/buffer-layout-utils": {
+          "severity": "high",
+          "via": [
+            "bigint-buffer"
+          ],
+          "fixAvailable": {
+            "name": "@solana/spl-token",
+            "version": "0.1.8",
+            "isSemVerMajor": true
+          }
+        },
+        "@solana/spl-token": {
+          "severity": "high",
+          "via": [
+            "@solana/buffer-layout-utils"
+          ],
+          "fixAvailable": {
+            "name": "@solana/spl-token",
+            "version": "0.1.8",
+            "isSemVerMajor": true
+          }
+        },
+        "bigint-buffer": {
+          "severity": "high",
+          "via": [
+            "https://github.com/advisories/GHSA-3gc7-fjrx-p6mg"
+          ],
+          "fixAvailable": {
+            "name": "@solana/spl-token",
+            "version": "0.1.8",
+            "isSemVerMajor": true
+          }
+        }
+      }
+    }
+  ]
+}

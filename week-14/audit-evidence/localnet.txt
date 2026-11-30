@@ -1,0 +1,89 @@
+Week 14.5 — Localnet and host evidence, 2026-11-30
+
+Week 14 TypeScript unit tests
+✔ integer amounts accept localized separators and reject zero, exponent, extra precision and overflow (1.522913ms)
+✔ deposit uses real IDL bytes and adds missing user card and share ATA atomically (6.816397ms)
+✔ withdraw uses a non-ATA share source, allows pause exits and refuses inconsistent state (2.806304ms)
+✔ rendered Admin control agrees with on-chain authority and localized metrics are escaped (5.677431ms)
+✔ signed output must match preview, and RPC simulation blocks slippage before signing (29.835449ms)
+✔ unknown signature status never authorizes replay, and finalized failures are recognized (0.719872ms)
+✔ Escrow is independent of Vault and creation encodes exact SOL, UUID and immutable recipients (2.014394ms)
+✔ available actions obey signer and disjoint time intervals; terminal state has no actions (0.501855ms)
+✔ unknown outcomes reconcile only against the exact on-chain PDA and original economic terms (0.360967ms)
+✔ IDL and PDA addresses match published Week 13 configuration (2.565636ms)
+✔ Vault mode gates preserve paused withdrawals and block both flows with secondary assets (3.792753ms)
+✔ all routes have all three translations and demo concepts are labelled (0.387395ms)
+✔ filters 25 demo concepts and keeps styles separate for all garment categories (0.762772ms)
+✔ live estimate deduplicates work and adds declared prices in KZT (0.160398ms)
+✔ brief includes garment, selected concept, color, work, price and master approval in all languages (6.14935ms)
+✔ photo validation rejects unsupported, empty and oversized files (0.132496ms)
+✔ IndexedDB round-trips draft and separate photo, keeps ID on edit and deletes both together (14.584193ms)
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0
+
+Week 13 Anchor tests (validator, versioned IDL and mock journal suites)
+  Week 13 versioned IDL
+    ✔ matches the complete generated Anchor interface and configured Program ID
+  liquidity_vault week 13
+    ✔ initializes vault and fee wallet with zero balances (434ms)
+    ✔ creates cards and rejects repeated cards (829ms)
+    ✔ rejects zero, sub-one-token, and deposits without a card (3020ms)
+    ✔ deposits three users and verifies fee, shares, cards, and SPL balances (8935ms)
+    ✔ rejects insufficient balance atomically (2025ms)
+    ✔ supports pause, rejects unauthorized pause, and resumes after unpause (3647ms)
+    ✔ rejects substituted fee wallet, share account, and user card (4482ms)
+    ✔ supports partial and full withdrawal with matching SPL and vault accounting (3252ms)
+    ✔ withdraws proportionally for multiple users (5291ms)
+    ✔ allows redemption of transferred shares without treating the card as a token balance (5288ms)
+    ✔ rejects zero, excessive, foreign-card, and substituted-token withdrawals atomically (4539ms)
+    ✔ blocks deposits and withdrawals when secondary assets are present (3627ms)
+    ✔ Crash Test: preserves three users' funds through rounding, retries and final redemption (9353ms)
+  Week 13 real Raydium CPI (Localnet, Devnet snapshot)
+  Week 13 recovery — mocked RPC and transitions, real journal writes
+    ✔ persists intent before sending and resumes using the same signed wire
+    ✔ stops before signing after a finalized balance, pause or nonce change
+    ✔ rebuilds only a finalized failed step with a matching rollback snapshot (39ms)
+    ✔ preserves an ambiguous journal across repeated RPC timeouts
+    ✔ refuses finalized success with inconsistent swap deltas and never signs open
+    ✔ stops when a later transaction changes balances after the finalized step
+    ✔ keeps exact integer swap units and rejects invalid precision, sign and u64 overflow
+  21 passing (56s)
+  5 pending
+
+Week 13 real Raydium CPI suite
+DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH SHA256 60255f5ce990ef6ac6847e2316400d2dc2cb83968cb885bf44d6dfac2531ad43
+metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s SHA256 bb0842f6d5740eabe8f9fb3b723b9ecd89cadf9f48ef9ad6a9dc6cfa8a9658e4
+Devnet fixture accounts slot 527778209, ProgramData slot 527778213
+    ✔ executes exact-input CPI and rejects slippage atomically with a real Raydium trace (304ms)
+    ✔ opens the NFT, blocks accounting while active, and collects real trading fees once (4068ms)
+    ✔ preserves on-chain balances when an unknown signature is outside its validity window (59ms)
+    ✔ resumes after finalized close, swap and reopen without resending completed transactions (12299ms)
+    ✔ closes the reopened position and swaps back the complete secondary balance via CPI (146ms)
+  5 passing (18s)
+
+Week 14 real client Raydium CPI suite
+DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH SHA256 60255f5ce990ef6ac6847e2316400d2dc2cb83968cb885bf44d6dfac2531ad43
+metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s SHA256 bb0842f6d5740eabe8f9fb3b723b9ecd89cadf9f48ef9ad6a9dc6cfa8a9658e4
+Devnet fixture accounts slot 527780303, ProgramData slot 527780307
+deposit 5qfMNWtBg9wWoBUhs3rf4sPwKdwWx9TVQ3mVXLpobjaVcDko89vvKpWNxj9iUHiD4B3UTBnzwzEyJwwTkew3VLLM
+swap 5kK7Jg3oNQvKawbWEW8szkJjnxXyFM8FfKCir8NmoiusCFDGuuHMMaLhAo3M4hnFRffHjLYm1wY1b9VWiFJDGLan
+open 4eRoBt4mPJU1FWqoNfFY68ywGx4LQtge1sT6Yh7UrwEFVgZfg2erpyrhY6JreAjB2BoZBEcwXH1WvRPTRf5qHzC2
+collect 2KsQqk7ME6Lm99Tu4HDzhDRCN5BzSX8zoSwuUuqgFc7cd9qmzqB5i7vSyuukVAHidf5HKw6JsMou4hCudEPAsVjr
+close 2FyUF5AcHURyuHs6Gsooq2UkyEwfdfapM25hHCUqriXcLJ6cSuZM1eBFCtynuYMmb9jxCi9oCJb4pvi8iqfo7ang
+swap 313tEmZgKh4P5d4KEWLUaCPiYiBECCxXc84XBDtzvBMnQ3iR3USbDTtP6jspCkJgY9AEjNmRyRFAi5jTFbekHY98
+withdraw 4BFeaQJi3d87xhPKMkgvTa5uyCwxh24RudpFt9cv11sxCRbDhjYa67hDEGCv2UX2XQAW87V4kaKmQiw6pvwu8b2r
+Localnet real CPI lifecycle and final redemption passed.
+deposit 3WBzaLN4KwuW49SMbzKZRcSHP4AcNbYLLXYNcXT8PdnUHUytvXTku8vDqJ6LjSjmBdFRGTRgUNYKFZkLmL6fd1UG
+swap 3Vz61HTmjqKwfmdDpKfDSa63w7LkB7W7gA6uRXHZ2PPkzXgAeqTUdELo1i76hropGftei3RbSqoLHsYhBMn3LGb1
+open 64w9e3RKbnugjZcJVYFqTZuShphYTcW4iy9bp77Zf7468diwTEJQmD6qXTti4pmpFqnN7YLWvUCxTRC25ze4zMDF
+Localnet availability regression: external SPL burn reduced live supply; active CLMM settlement rejected while Vault token balances stayed intact.
+
+Escrow Localnet
+Escrow Localnet passed: 5 independent orders, lamport accounting, PDA recovery, guard failures, arbitration and timeout.
+
+Vault host Rust
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Escrow host Rust
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

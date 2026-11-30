@@ -113,16 +113,18 @@ function DraftCard({ draft, locale, expanded, remove }: {
   const [error, setError] = useState(false);
   const url = usePhotoUrl(file);
   useEffect(() => {
+    setFile(undefined);
+    if (!show) return;
     let current = true;
     void photos.get(draft.id).then((saved) => { if (current) setFile(saved); }).catch(() => { if (current) setError(true); });
     return () => { current = false; };
-  }, [draft.id]);
+  }, [draft.id, show]);
   useEffect(() => { setShow(expanded); }, [expanded]);
   const brief = makeBrief(draft.design, draft.selection, draft.photoName, locale);
   const linked = linkedClient(draft.id);
   return <article className="product-panel draft-card">
     <div className="draft-overview">
-      <img src={url || garmentImage(draft.design.garment)} alt={t('photo')} />
+      <img loading="lazy" src={(show && url) || garmentImage(draft.design.garment)} alt={t('photo')} />
       <div><span className="product-kicker">{t('draft')}</span><h2>{conceptTitle(draft.design, locale)}</h2>
         <p>{masters.find(({ id }) => id === draft.masterId)?.name} · {formatKzt(draft.estimateKzt, locale)}</p>
         <div className="product-actions">

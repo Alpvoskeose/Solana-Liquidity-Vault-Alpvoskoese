@@ -8,3 +8,6 @@
 - [Week 11 — AMM и концентрированная ликвидность (CLMM)](./week-11/README.md)
 - [Week 12 — Swap через Raydium CLMM CPI](./week-12/README.md)
 - [Week 13 — управление CLMM-позицией через Vault](./week-13/README.md)
+- [Week 14 — Appcycling, Eco Vault и Order Escrow](./week-14/DEMO_GUIDE.md)
+
+Из `week-14` выполните `npm ci` и `npm run dev`. Vite выведет адрес приложения. Devnet выбран по умолчанию. [Итоговый аудит](./week-14/FINAL_AUDIT.md) · [Crash Test](./week-14/CRASH_TEST_REPORT.md)
